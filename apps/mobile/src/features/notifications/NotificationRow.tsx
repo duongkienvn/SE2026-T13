@@ -1,15 +1,13 @@
 import type { NotificationResponse } from '@kanban/shared';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import {
-  Image,
-  Pressable,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-import users from '../../../assets/workspace-icons/users.png';
-import boards from '../../../assets/navigation/boards.png';
-import tasks from '../../../assets/navigation/tasks.png';
-import { Button, radius, spacing, typography, useTheme } from '../../ui';
+  Button,
+  Icon,
+  spacing,
+  typography,
+  useTheme,
+  type IconName,
+} from '../../ui';
 import type { DatePreferences } from '../cards/metadata/dates';
 import { notificationDestination } from './decoder';
 import { notificationTime } from './grouping';
@@ -21,10 +19,13 @@ export const notificationLabels = {
   MEMBERSHIP_CHANGED: 'Membership changed',
   DUE_REMINDER: 'Deadline approaching',
 } as const;
-const images = {
-  CARD_ASSIGNED: tasks,
-  WORKSPACE_INVITED: users,
-  BOARD_INVITED: boards,
+const icons: Record<string, IconName> = {
+  CARD_ASSIGNED: 'document',
+  COMMENT_MENTIONED: 'info',
+  WORKSPACE_INVITED: 'account',
+  BOARD_INVITED: 'boards',
+  MEMBERSHIP_CHANGED: 'account',
+  DUE_REMINDER: 'clock',
 };
 export function NotificationRow({
   item,
@@ -65,10 +66,6 @@ export function NotificationRow({
   const exactTime = `${time.absolute}. Server timestamp ${item.createdAt}`;
   const unread = item.readAt === null;
   const canOpen = !!notificationDestination(item);
-  const icon =
-    !unavailable && item.kind in images
-      ? images[item.kind as keyof typeof images]
-      : undefined;
   const body = (
     <View style={{ flexDirection: 'row', gap: spacing.sm, flex: 1 }}>
       <View
@@ -78,33 +75,16 @@ export function NotificationRow({
         style={{
           width: 36,
           height: 36,
-          borderRadius: radius.control,
+          borderRadius: 0,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: c.surfaceSoft,
+          backgroundColor: 'transparent',
         }}
       >
-        {icon ? (
-          <Image
-            source={icon}
-            style={{ width: 22, height: 22, tintColor: c.primary }}
-          />
-        ) : (
-          <Text
-            style={[
-              typography.section,
-              { color: unavailable ? c.textMuted : c.primary },
-            ]}
-          >
-            {unavailable
-              ? '–'
-              : item.kind === 'COMMENT_MENTIONED'
-                ? '@'
-                : item.kind === 'DUE_REMINDER'
-                  ? '◷'
-                  : '↔'}
-          </Text>
-        )}
+        <Icon
+          name={unavailable ? 'info' : (icons[item.kind] ?? 'info')}
+          size={20}
+        />
       </View>
       <View style={{ flex: 1, gap: spacing.xs }}>
         <Text style={[typography.strong, { color: c.text }]}>{label}</Text>
@@ -149,9 +129,9 @@ export function NotificationRow({
     <View
       style={{
         gap: spacing.xs,
-        padding: spacing.md,
-        borderRadius: radius.control,
-        backgroundColor: unread ? c.primaryTint : c.surface,
+        paddingVertical: spacing.md,
+        borderRadius: 0,
+        backgroundColor: c.surface,
         borderBottomWidth: 1,
         borderColor: c.border,
       }}

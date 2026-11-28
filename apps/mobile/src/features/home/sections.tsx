@@ -19,6 +19,7 @@ import {
 import tasksIcon from '../../../assets/navigation/tasks.png';
 import {
   Button,
+  Icon,
   Separator,
   elevation,
   radius,
@@ -186,12 +187,19 @@ function Chevron() {
   );
 }
 
-function Panel({ children }: { children: ReactNode }) {
+function Panel({
+  children,
+  flat = false,
+}: {
+  children: ReactNode;
+  flat?: boolean;
+}) {
   const c = useTheme();
   return (
     <View
       style={[
         styles.panel,
+        flat && { borderWidth: 0, borderRadius: 0 },
         elevation.surface,
         { backgroundColor: c.surface, borderColor: c.border },
       ]}
@@ -268,12 +276,12 @@ export function UpNext({
   const c = useTheme();
   if (!tasks.length)
     return (
-      <Panel>
+      <Panel flat>
         <Empty text="No assigned tasks with due dates." />
       </Panel>
     );
   return (
-    <Panel>
+    <Panel flat>
       {tasks.map((task, index) => {
         const due = dueLabel(task, now, preferences);
         const labelNames = task.labels.map((label) => label.name);
@@ -289,13 +297,7 @@ export function UpNext({
             <PreviewRow
               label={`Open ${task.title}, ${task.boardName}, ${task.workspaceName}, ${due}${labelNames.length ? ', Labels: ' + labelNames.join(', ') : ''}`}
               title={task.title}
-              leading={
-                <View
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                  style={[styles.taskMarker, { borderColor: c.controlBorder }]}
-                />
-              }
+              leading={<Icon name="document" size={sizes.iconSmall} />}
               trailing={<Chevron />}
               metadata={
                 <>

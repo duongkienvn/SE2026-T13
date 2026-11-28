@@ -211,7 +211,7 @@ test('selection controls expose and update their accessible states', async () =>
     screen.getByRole('radio', { name: 'First' }).props.accessibilityState,
   ).toMatchObject({ checked: true });
   expect(screen.getByText('Filter')).toBeTruthy();
-  expect(screen.getByText('✓ First')).toBeTruthy();
+  expect(screen.getByText('First')).toBeTruthy();
   expect(screen.getByText('Second')).toBeTruthy();
   await fireEvent.press(
     screen.getByRole('radio', { name: 'Unavailable option' }),

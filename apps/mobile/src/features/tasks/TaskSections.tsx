@@ -42,14 +42,8 @@ function TaskRow({
       onPress={() => open(task)}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
-      <View
-        style={{
-          borderLeftWidth: 3,
-          borderLeftColor: color,
-          borderRadius: 12,
-        }}
-      >
-        <Surface>
+      <View>
+        <Surface variant="flat">
           <Text style={[typography.strong, { color: c.text }]}>
             {task.title}
           </Text>
