@@ -17,6 +17,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import { Icon } from './Icon';
 import logo from '../../assets/brand/kanvexa-logo-v1.png';
 import { radius, sizes, spacing, typography, useTheme } from './theme';
 
@@ -51,14 +52,14 @@ export function Button({
       ? c.primary
       : variant === 'destructive'
         ? c.danger
-        : variant === 'link'
+        : variant === 'link' || variant === 'icon'
           ? 'transparent'
-          : c.surface;
+          : c.surfaceSoft;
   const foreground =
     variant === 'primary'
       ? c.onPrimary
       : variant === 'destructive'
-        ? c.surface
+        ? c.onDanger
         : variant === 'link'
           ? c.primaryPressed
           : c.text;
@@ -77,12 +78,10 @@ export function Button({
           backgroundColor:
             pressed && variant === 'primary'
               ? c.primaryPressed
-              : backgroundColor,
-          borderColor: focused
-            ? c.focus
-            : variant === 'secondary'
-              ? c.controlBorder
-              : 'transparent',
+              : pressed && variant !== 'destructive'
+                ? c.pressed
+                : backgroundColor,
+          borderColor: focused ? c.focus : 'transparent',
           opacity: blocked ? 0.55 : pressed && variant !== 'primary' ? 0.75 : 1,
         },
         variant === 'icon' && styles.iconButton,
@@ -130,13 +129,15 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
-      <Text style={[typography.strong, { color: c.text }]}>{label}</Text>
+      <Text style={[typography.label, { color: c.text }]}>{label}</Text>
       <View
         style={[
           styles.inputFrame,
           {
-            backgroundColor: c.surface,
-            borderColor: focused ? c.focus : error ? c.danger : c.controlBorder,
+            backgroundColor:
+              props.editable === false ? c.surfaceSoft : c.surface,
+            borderColor: error ? c.danger : focused ? c.focus : c.controlBorder,
+            borderWidth: focused ? 2 : 1,
           },
         ]}
       >
@@ -178,7 +179,11 @@ export function TextField({
 }
 export function SearchField(props: FieldProps) {
   return (
-    <TextField {...props} returnKeyType={props.returnKeyType ?? 'search'} />
+    <TextField
+      {...props}
+      leading={props.leading ?? <Icon name="search" />}
+      returnKeyType={props.returnKeyType ?? 'search'}
+    />
   );
 }
 export function PasswordField({
@@ -192,46 +197,12 @@ export function PasswordField({
   inlineToggle?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
-  const c = useTheme();
   const toggle = (
     <Button
       variant="icon"
       label={visible ? hidePasswordLabel : showPasswordLabel}
       onPress={() => setVisible(!visible)}
-      icon={
-        <View
-          accessible={false}
-          style={{
-            width: 22,
-            height: 14,
-            borderRadius: 10,
-            borderWidth: 2,
-            borderColor: c.textSecondary,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <View
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: 3,
-              backgroundColor: c.textSecondary,
-            }}
-          />
-          {visible && (
-            <View
-              style={{
-                position: 'absolute',
-                width: 24,
-                height: 2,
-                backgroundColor: c.textSecondary,
-                transform: [{ rotate: '-40deg' }],
-              }}
-            />
-          )}
-        </View>
-      }
+      icon={<Icon name={visible ? 'eye-off' : 'eye'} />}
     />
   );
   if (inlineToggle)
@@ -356,22 +327,30 @@ export function Chip({
   const [focused, setFocused] = useState(false);
   const color = colors?.foreground ?? (tone === 'neutral' ? c.text : c[tone]);
   const content = (
-    <Text style={[typography.caption, { color, flexShrink: 1 }]}>
-      {selected ? `✓ ${label}` : label}
-    </Text>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.xs,
+        flexShrink: 1,
+      }}
+    >
+      {selected && <Icon name="check" size={sizes.iconSmall} color={color} />}
+      <Text style={[typography.caption, { color, flexShrink: 1 }]}>
+        {label}
+      </Text>
+    </View>
   );
   const style: ViewStyle = {
     minHeight: onPress ? sizes.touch : compact ? 24 : 28,
-    paddingHorizontal: compact ? spacing.sm : spacing.lg,
+    paddingHorizontal: compact ? spacing.sm : spacing.md,
     paddingVertical: compact ? spacing.xs : spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.small,
     borderWidth: 1,
-    borderColor:
-      focused || selected
-        ? c.focus
-        : (colors?.border ?? (onPress ? c.controlBorder : c.border)),
+    borderColor: focused ? c.focus : (colors?.border ?? 'transparent'),
     backgroundColor:
-      colors?.background ?? (selected ? c.primaryTint : c.surfaceSoft),
+      colors?.background ??
+      (selected ? c.primaryTint : onPress ? 'transparent' : c.surfaceSoft),
     justifyContent: 'center',
     alignItems: 'center',
   };
@@ -388,7 +367,8 @@ export function Chip({
         style,
         {
           borderWidth: focused ? 2 : 1,
-          opacity: disabled ? 0.55 : pressed ? 0.75 : 1,
+          opacity: disabled ? 0.55 : 1,
+          backgroundColor: pressed ? c.pressed : style.backgroundColor,
         },
       ]}
     >
