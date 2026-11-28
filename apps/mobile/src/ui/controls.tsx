@@ -417,7 +417,7 @@ export function ScreenHeader({
   return (
     <View style={styles.header}>
       {leading}
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           accessibilityRole="header"
           style={[typography.title, { color: c.text }]}
@@ -435,9 +435,11 @@ export function ScreenHeader({
   );
 }
 export function AppHeader({
+  title = 'Kanvexa',
   subtitle,
   trailing,
 }: {
+  title?: string;
   subtitle?: string;
   trailing?: ReactNode;
 }) {
@@ -448,14 +450,14 @@ export function AppHeader({
         source={logo}
         accessibilityLabel="Kanvexa logo"
         resizeMode="contain"
-        style={{ width: 44, height: 44 }}
+        style={{ width: 28, height: 28 }}
       />
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <Text
           accessibilityRole="header"
-          style={[typography.section, { color: c.text }]}
+          style={[typography.title, { color: c.text }]}
         >
-          Kanvexa
+          {title}
         </Text>
         {subtitle && (
           <Text style={[typography.supporting, { color: c.textSecondary }]}>
@@ -497,5 +499,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   passwordAction: { alignSelf: 'flex-end', marginTop: spacing.xs },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: sizes.touch,
+  },
 });

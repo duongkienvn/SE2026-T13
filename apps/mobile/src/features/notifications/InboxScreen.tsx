@@ -218,19 +218,13 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
         }
         header={
           <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
-            <TabHeader search={false} />
+            <TabHeader search={false} title="Inbox" />
             <Button
               label="Notification preferences"
               variant="link"
               onPress={() => router.push('/notification-preferences')}
             />
             <View style={{ gap: spacing.xs }}>
-              <Text
-                accessibilityRole="header"
-                style={[typography.display, { color: c.text }]}
-              >
-                Inbox
-              </Text>
               <Text style={[typography.body, { color: c.textSecondary }]}>
                 Updates from your boards, tasks, and team.
               </Text>

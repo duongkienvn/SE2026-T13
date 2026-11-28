@@ -28,6 +28,7 @@ import {
 } from '../../navigation/routes';
 import {
   AppHeader,
+  Icon,
   Button,
   EmptyState,
   ErrorState,
@@ -573,9 +574,7 @@ function BoardContent({
               variant="icon"
               label="Board actions"
               onPress={() => cardManagement.open({ kind: 'board' })}
-              icon={
-                <Text style={[typography.section, { color: c.text }]}>⋯</Text>
-              }
+              icon={<Icon name="more" />}
             />
           </View>
         }
@@ -1070,9 +1069,15 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
     gap: spacing.sm,
   },
-  boardHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  boardHeading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
   badge: { alignSelf: 'flex-start' },
   headerActions: {
+    width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',

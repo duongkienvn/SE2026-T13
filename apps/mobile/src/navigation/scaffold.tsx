@@ -1,25 +1,24 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Image, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import searchIcon from 'expo-router/assets/react-navigation/elements/search-icon.png';
-import accountIcon from '../../assets/navigation/account.png';
-import settingsIcon from '../../assets/navigation/settings.png';
-import { AppHeader, Button, sizes, spacing, typography, useTheme } from '../ui';
+import { AppHeader, Button, Icon, spacing, typography, useTheme } from '../ui';
 import { destinationPath } from './routes';
 
 export function TabHeader({
   search,
   avatar,
+  title,
 }: {
   search: boolean;
+  title?: string;
   avatar?: ReactNode;
 }) {
   const router = useRouter();
   const colors = useTheme();
   return (
     <AppHeader
-      subtitle="Your workspace, in sync."
+      title={title}
       trailing={
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Button
@@ -33,16 +32,7 @@ export function TabHeader({
                 }),
               )
             }
-            icon={
-              <Image
-                source={search ? searchIcon : settingsIcon}
-                style={{
-                  width: sizes.iconLarge,
-                  height: sizes.iconLarge,
-                  tintColor: colors.textSecondary,
-                }}
-              />
-            }
+            icon={<Icon name={search ? 'search' : 'settings'} />}
           />
           <Button
             label="Account settings"
@@ -55,24 +45,15 @@ export function TabHeader({
             icon={
               <View
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 18,
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
                   backgroundColor: colors.primaryTint,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                {avatar ?? (
-                  <Image
-                    source={accountIcon}
-                    style={{
-                      width: sizes.iconLarge,
-                      height: sizes.iconLarge,
-                      tintColor: colors.textSecondary,
-                    }}
-                  />
-                )}
+                {avatar ?? <Icon name="account" />}
               </View>
             }
           />
