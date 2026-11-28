@@ -1,6 +1,6 @@
 /* global jest, test, expect */
 import { URL } from 'node:url';
-import { FlatList } from 'react-native';
+import { AppState, FlatList } from 'react-native';
 import {
   act,
   fireEvent,
@@ -1874,6 +1874,94 @@ test('F04: background Board revalidation keeps an open filter sheet and its unap
     await env.dispose();
   }
 });
+
+test.each(['Board', 'Table'])(
+  'MOB-43 + MOB-44: %s deadline reconciliation preserves private avatars and an unapplied filter draft',
+  async (view) => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+    jest.setSystemTime(new Date('2026-11-27T10:00:30.000Z'));
+    const original = AppState.addEventListener.getMockImplementation();
+    const originalState = AppState.currentState;
+    AppState.currentState = 'active';
+    const listeners = new Set();
+    AppState.addEventListener.mockImplementation((_, callback) => {
+      listeners.add(callback);
+      return { remove: () => listeners.delete(callback) };
+    });
+    const managed = `/users/${USER_B}/avatar/${uuid(77)}`;
+    const env = await setup({
+      cards: [
+        {
+          ...card(1),
+          dueDate: '2026-11-27T09:00:00.000Z',
+          assignees: [{ userId: USER_B }],
+        },
+      ],
+      override(url) {
+        if (url.pathname.endsWith('/members'))
+          return response(
+            page([memberRow(USER_B, 'Bea Photo', managed, 3)], 1, 100),
+          );
+        return null;
+      },
+    });
+    const binary = jest
+      .spyOn(env.data.api, 'binary')
+      .mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]).buffer });
+    const hasPhoto = () =>
+      images().some(
+        (image) => image.props.source?.uri === 'data:image/webp;base64,AQID',
+      );
+    try {
+      await screen.findByText('1 card');
+      if (view === 'Table')
+        await fireEvent.press(screen.getByRole('tab', { name: view }));
+      await fireEvent.press(await button('Filters'));
+      await fireEvent.press(await button('Overdue'));
+      await fireEvent.press(await button('Apply filters (1)'));
+      await waitFor(() => expect(hasPhoto()).toBe(true));
+      await fireEvent.press(await button('Filters (1)'));
+      await fireEvent.changeText(
+        screen.getByLabelText('Search cards'),
+        ' Private draft ',
+      );
+      const reads = env.reads('/cards').length;
+      const photos = binary.mock.calls.length;
+      await act(() => jest.advanceTimersByTime(30_000));
+      await waitFor(() => expect(env.reads('/cards')).toHaveLength(reads + 1));
+      await waitFor(() =>
+        expect(
+          env.data.queryClient.isFetching({
+            queryKey: queryKeys.cards(env.data.getIdentity(), boardId),
+          }),
+        ).toBe(0),
+      );
+      expect(env.reads('/cards').at(-1).params.get('dueStatus')).toBe(
+        'OVERDUE',
+      );
+      expect(env.reads('/cards').at(-1).params.get('q')).toBeNull();
+      expect(screen.getByLabelText('Search cards').props.value).toBe(
+        ' Private draft ',
+      );
+      expect(hasPhoto()).toBe(true);
+      expect(binary).toHaveBeenCalledTimes(photos);
+      await act(() => env.realtime.revokeBoard(boardId));
+      await screen.findByText('Board unavailable');
+      expect(screen.queryByLabelText('Search cards')).toBeNull();
+      expect(images()).toHaveLength(0);
+      const revokedReads = env.reads('/cards').length;
+      await act(() => jest.advanceTimersByTime(60_000));
+      await act(() => listeners.forEach((callback) => callback('active')));
+      expect(env.reads('/cards')).toHaveLength(revokedReads);
+    } finally {
+      await env.dispose();
+      binary.mockRestore();
+      AppState.addEventListener.mockImplementation(original);
+      AppState.currentState = originalState;
+      jest.useRealTimers();
+    }
+  },
+);
 
 test('F04: confirmed access loss discards the protected draft and never restores it', async () => {
   let allowed = true;
