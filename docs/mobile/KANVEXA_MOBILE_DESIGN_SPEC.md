@@ -1,7 +1,7 @@
 # Kanvexa Mobile — Design System & UI/UX Specification
 
 > **Document:** `KANVEXA_MOBILE_DESIGN_SPEC.md`\
-> **Version:** 1.0 — approved mobile visual baseline\
+> **Version:** 1.1 — Quiet Precision visual direction approved\
 > **Date:** 2026-11-07\
 > **Product:** Kanvexa Mobile (Android + iOS)\
 > **Status:** The **10 primary screen groups and visual direction** were approved by the product owner in conversation. The behavioral, API-alignment, accessibility and implementation rules below are the proposed implementation specification; they do not imply that every illustrative control in the images is already backed by an API.\
@@ -10,6 +10,8 @@
 
 ---
 
+> **Visual direction superseded:** The owner-approved [Quiet Precision design system](MOB-46-DESIGN-SYSTEM.md) now governs shared colors, typography, density, icons, surfaces and navigation presentation. Original images below remain historical composition/interaction references. Security, supported functionality, official logo and the four-tab structure remain binding. MOB-47–49 own downstream screen composition migrations.
+
 ## 0. How to use this document
 
 This is an implementation-facing source of truth, not a list of optional UI ideas.
@@ -17,7 +19,7 @@ This is an implementation-facing source of truth, not a list of optional UI idea
 **Precedence in a conflict:**
 
 1. **Security, permissions, data integrity, and actual backend/API contracts** win over everything. The server is authoritative.
-2. **Already approved mobile mockups in `assets/`** govern the visual language, compositions, relative density and major interaction surfaces.
+2. **Owner-approved [Quiet Precision](MOB-46-DESIGN-SYSTEM.md)** governs the shared visual language. Original mockups in `assets/` remain interaction/composition references subject to that approved visual variance and issue ownership.
 3. **This document** resolves intended navigation, interactive behavior, screen states, accessibility, tokens and mobile adaptations.
 4. **Current Kanvexa Web** governs existing business capabilities and nomenclature when a mockup shows fictional data, an unsupported switch, or a feature that has changed since the image was generated.
 5. If a genuine conflict remains, **record the discrepancy and obtain owner approval** before changing the design or adding an API. Never silently invent backend capabilities or show decorative, non-working buttons.
@@ -76,6 +78,8 @@ The other Board menu/Create Card sketches in the conversation were **not** subst
 ---
 
 ## 2. Design tokens
+
+The visual values in §2.1–2.4 are historical. Use [Quiet Precision](MOB-46-DESIGN-SYSTEM.md) and `apps/mobile/src/ui/tokens.ts` for current colors, type, radii, density, iconography and elevation.
 
 These tokens describe an **implementation baseline** extracted from approved visual direction and the known existing Kanvexa primary color. They are not an assertion that every pixel in a generated image matches the numerical value. Define them centrally and use semantic aliases. Match screens to reference images, then adjust only within this token family.
 
@@ -203,6 +207,8 @@ Root
 Route names and file placement are an engineering decision during Expo Router setup. Do not hardcode public app URI schemes or assume Web `target.path` is already valid on native. Create a guarded mapping for **approved internal** Workspace/Board/Card destinations and reject malformed/external routes.
 
 ### 3.3 Header patterns
+
+Quiet Precision supersedes the repeated large brand/title/helper stack with compact shared headers. Preserve existing context/actions and accessible scaling; screen composition changes remain owned by MOB-47–49.
 
 - **Primary tab screens:** top safe-area header with Kanvexa logo/wordmark on the left, Search trigger (where appropriate), avatar on the right; screen-specific heading below.
 - **Board/Detail screens:** Back, compact K/logo, context title and subtitle, contextual action(s)/overflow. Do not repeat a huge marketing logo beside every Card title.
@@ -819,5 +825,7 @@ These are **verification gates**, not grounds for redoing the Mobile MVP/Post-MV
 | Product delivery split          | **One complete Mobile roadmap; no Mobile MVP/Post-MVP split** |
 
 **Important:** Approval means **visual composition and intended flow**, not automatic approval to add unsupported backend APIs, 2FA, a language system, push infrastructure, account Bio, fictional completed-task behavior or fabricated Calendar event durations. These exceptions are explicitly resolved in §4 and §8.
+
+**Quiet Precision:** Direction A was explicitly approved by the product owner for MOB-46, including neutral graphite dark mode, restrained indigo, continuous productivity lists, purposeful work-card/overlay surfaces and compact four-tab navigation. See the [durable handoff](MOB-46-DESIGN-SYSTEM.md).
 
 **Document ends.**
