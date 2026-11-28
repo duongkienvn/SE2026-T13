@@ -9,6 +9,7 @@ import {
 } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { focusManager, onlineManager } from '@tanstack/react-query';
+import { scrollList } from './virtual-list';
 import { MyTasksScreen } from '../src/features/tasks/MyTasksScreen';
 import { createHttpClient } from '../src/infrastructure/api/client';
 import { SessionProvider } from '../src/infrastructure/auth/SessionProvider';
@@ -286,6 +287,11 @@ test('explicit pagination loads 101 Cards without duplicate requests and resets 
     expect(
       screen.queryByRole('button', { name: 'Load more tasks' }),
     ).toBeNull();
+    // All 101 rows are retained, but only about one page is mounted (P01).
+    expect(screen.getByText('No due date · 101 loaded')).toBeTruthy();
+    expect(
+      screen.getAllByRole('button', { name: /^Open Task / }).length,
+    ).toBeLessThanOrEqual(30);
     expect(
       env.requests
         .filter(({ url }) => url.pathname.endsWith('/tasks'))
@@ -319,8 +325,12 @@ test('a failed next page keeps earlier tasks and Retry loads that page once', as
     expect(screen.getByText('Task 0')).toBeTruthy();
     failed = false;
     await press('Retry load more');
+    // Row 21 is loaded but virtualized until scrolled near (P01).
+    await screen.findByText('21 loaded · 21 matching tasks');
+    expect(screen.getByText('No due date · 21 loaded')).toBeTruthy();
+    expect(screen.getByText('Task 0')).toBeTruthy();
+    await scrollList('my-tasks-scroll');
     await screen.findByText('Task 20');
-    expect(screen.getByText('21 loaded · 21 matching tasks')).toBeTruthy();
   } finally {
     await env.dispose();
   }
@@ -664,7 +674,7 @@ test('reopening a selected Board hides cached label names until fresh access is 
   }
 });
 
-test('account midnight refreshes server groups once: an empty Overdue group becomes populated without polling', async () => {
+test('account midnight refreshes server groups once and preserves virtualized pagination across background and resume', async () => {
   jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
   // 23:59:30 in the saved America/New_York zone (device zone is irrelevant).
   jest.setSystemTime(new Date('2026-11-28T04:59:30.000Z'));
@@ -675,7 +685,9 @@ test('account midnight refreshes server groups once: an empty Overdue group beco
     listeners.add(callback);
     return { remove: () => listeners.delete(callback) };
   });
-  const rows = [row(1, 'NEXT_7_DAYS')];
+  const rows = Array.from({ length: 21 }, (_, index) =>
+    row(index + 1, 'NEXT_7_DAYS'),
+  );
   const env = await setup(rows);
   const taskReads = () =>
     env.requests.filter(({ url }) => url.pathname.endsWith('/tasks')).length;
@@ -686,20 +698,44 @@ test('account midnight refreshes server groups once: an empty Overdue group beco
     await act(() => listeners.forEach((callback) => callback('active')));
     const before = taskReads();
     // The server reclassifies at its account midnight.
-    rows[0].group = 'OVERDUE';
+    rows.forEach((task) => {
+      task.group = 'OVERDUE';
+    });
     await act(() => jest.advanceTimersByTime(20_000));
     expect(taskReads()).toBe(before);
     await act(() => jest.advanceTimersByTime(10_500));
     await screen.findByText('Task 1');
-    expect(screen.getByRole('button', { name: 'Overdue · 1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Overdue · 21' })).toBeTruthy();
     expect(taskReads()).toBe(before + 1);
+    await press('Load more tasks');
+    await screen.findByText('21 loaded · 21 matching tasks');
+    await scrollList('my-tasks-scroll');
+    await screen.findByText('Task 21');
+    expect(taskReads()).toBe(before + 2);
     await act(() => jest.advanceTimersByTime(3_600_000));
-    expect(taskReads()).toBe(before + 1);
+    expect(taskReads()).toBe(before + 2);
     // Background across the next midnight: no reads until resume.
     await act(() => listeners.forEach((callback) => callback('background')));
     jest.setSystemTime(new Date('2026-11-29T06:00:00.000Z'));
     await act(() => jest.advanceTimersByTime(600_000));
-    expect(taskReads()).toBe(before + 1);
+    expect(taskReads()).toBe(before + 2);
+    await act(() => listeners.forEach((callback) => callback('active')));
+    await waitFor(() => expect(taskReads()).toBe(before + 4));
+    await waitFor(() => expect(env.data.queryClient.isFetching()).toBe(0));
+    await scrollList('my-tasks-scroll');
+    await screen.findByText('Task 21');
+    expect(screen.getByText('21 loaded · 21 matching tasks')).toBeTruthy();
+    expect(
+      screen.getAllByRole('button', { name: /^Open Task / }).length,
+    ).toBeLessThanOrEqual(30);
+    expect(
+      env.requests
+        .filter(({ url }) => url.pathname.endsWith('/tasks'))
+        .slice(-2)
+        .map(({ url }) => url.searchParams.get('page')),
+    ).toEqual(['1', '2']);
+    await act(() => jest.advanceTimersByTime(3_600_000));
+    expect(taskReads()).toBe(before + 4);
   } finally {
     await env.dispose();
     expect(listeners.size).toBe(0);
