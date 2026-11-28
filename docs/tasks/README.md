@@ -100,6 +100,8 @@ chưa triển khai. Mục lục dưới đây liệt kê toàn bộ task documen
 ## Frontend tasks
 
 - [MOB-45 Bounded productivity rendering and Calendar loading](frontend/mob-45-productivity-calendar-performance.md)
+- [MOB-44 Private assignee avatars and filter draft preservation](frontend/mob-44-avatar-filter-drafts.md)
+- [MOB-43 Account timezone and deadline reconciliation](frontend/mob-43-deadline-reconciliation.md)
 - [MOB-40 Native account and OWNER-only Board export](frontend/mob-40-private-data-export.md)
 - [MOB-39 Native Security, password recovery entry and Connected Google](frontend/mob-39-security-connected-google.md)
 
