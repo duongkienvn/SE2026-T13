@@ -280,6 +280,8 @@ const fault = (status, message) =>
   );
 
 test('collaboration members page across 251 users, sends server filters, and scopes role and removal actions to other members', async () => {
+  // Drive Query's deferred observer notifications without CI wall-clock races.
+  jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
   mockPath = `/workspaces/${b.id}/members`;
   let rows = Array.from({ length: 251 }, (_, index) => memberFixture(index));
   const updates = [];
@@ -358,6 +360,7 @@ test('collaboration members page across 251 users, sends server filters, and sco
     ).toBe(false);
   } finally {
     await env.dispose();
+    jest.useRealTimers();
   }
 });
 
