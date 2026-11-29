@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  queryOptions,
+  skipToken,
+} from '@tanstack/react-query';
 import { ApiError } from '../../infrastructure/api/errors.ts';
 import type { SessionIdentity } from '../../infrastructure/api/session-client.ts';
 import type { MobileDataLayer } from '../../infrastructure/query/data-layer.ts';
@@ -77,21 +81,27 @@ export function inboxOptions(
 }
 export function unreadOptions(
   data: MobileDataLayer,
-  identity: SessionIdentity,
+  identity: SessionIdentity | null,
 ) {
   return queryOptions({
     ...defaults,
-    queryKey: queryKeys.unreadCount(identity),
+    queryKey: identity
+      ? queryKeys.unreadCount(identity)
+      : (['mobile', 'inactive', 'inbox-unread'] as const),
+    // The shell and Inbox share one recent count and one in-flight request.
+    refetchOnMount: true,
     refetchOnWindowFocus: canWake,
     refetchOnReconnect: canWake,
-    queryFn: ({ signal }) =>
-      read(
-        data,
-        identity,
-        'count',
-        () => createInboxApi(data.api, identity).count(signal),
-        signal,
-      ),
+    queryFn: identity
+      ? ({ signal }) =>
+          read(
+            data,
+            identity,
+            'count',
+            () => createInboxApi(data.api, identity).count(signal),
+            signal,
+          )
+      : skipToken,
   });
 }
 export const inboxRows = (pages: readonly InboxPage[]) =>

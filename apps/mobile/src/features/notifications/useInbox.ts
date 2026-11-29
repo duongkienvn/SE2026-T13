@@ -93,7 +93,8 @@ export function useInbox(identity: SessionIdentity) {
   }, [eligible]);
   useEffect(() => {
     if (!eligible && sameIdentity(identity, data.getIdentity()))
-      data.evict(identity, [queryKeys.notifications(identity)]);
+      // The app shell owns the persistent count beyond this screen's focus.
+      data.evict(identity, [[...queryKeys.notifications(identity), 'list']]);
   }, [eligible]);
   useEffect(() => {
     if (changed && writableReads && listBudgetReady && !list.isFetching) {
@@ -117,7 +118,7 @@ export function useInbox(identity: SessionIdentity) {
   useEffect(
     () => () => {
       void data.queryClient.cancelQueries({
-        queryKey: queryKeys.notifications(identity),
+        queryKey: [...queryKeys.notifications(identity), 'list'],
       });
     },
     [data, identity.userId, identity.generation],
