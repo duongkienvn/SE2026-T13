@@ -210,8 +210,8 @@ test('selection controls expose and update their accessible states', async () =>
   expect(
     screen.getByRole('radio', { name: 'First' }).props.accessibilityState,
   ).toMatchObject({ checked: true });
-  expect(screen.getByText('✓ Filter')).toBeTruthy();
-  expect(screen.getByText('✓ First')).toBeTruthy();
+  expect(screen.getByText('Filter')).toBeTruthy();
+  expect(screen.getByText('First')).toBeTruthy();
   expect(screen.getByText('Second')).toBeTruthy();
   await fireEvent.press(
     screen.getByRole('radio', { name: 'Unavailable option' }),
@@ -416,7 +416,8 @@ test('invalid input retains error while exposing visible focus and blur', async 
       .borderColor;
   expect(frameColor()).toBe(palettes.light.danger);
   await fireEvent(input, 'focus');
-  expect(frameColor()).toBe(palettes.light.focus);
+  expect(frameColor()).toBe(palettes.light.danger);
+  expect(StyleSheet.flatten(input.parent.props.style).borderWidth).toBe(2);
   expect(screen.getByText('Name is required')).toBeTruthy();
   expect(screen.getByLabelText('Name').props.accessibilityHint).toBe(
     'Name is required',
@@ -425,7 +426,7 @@ test('invalid input retains error while exposing visible focus and blur', async 
   expect(frameColor()).toBe(palettes.light.danger);
 });
 
-test('input and secondary button use the visible control border', async () => {
+test('inputs keep visible outlines while secondary buttons use quiet tonal surfaces', async () => {
   await render(
     <>
       <TextField label="Example input" />
@@ -440,8 +441,8 @@ test('input and secondary button use the visible control border', async () => {
   expect(
     StyleSheet.flatten(
       screen.getByRole('button', { name: 'Secondary' }).props.style,
-    ).borderColor,
-  ).toBe(palettes.light.controlBorder);
+    ).backgroundColor,
+  ).toBe(palettes.light.surfaceSoft);
 });
 
 test('avatar stack exposes the count and names while retaining initials fallbacks', async () => {

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import logo from '../../../assets/brand/kanvexa-logo-v1.png';
-import { Button, radius, spacing, typography, useTheme } from '../../ui';
+import { Button, Icon, radius, spacing, typography, useTheme } from '../../ui';
 
 export function AuthText({
   children,
@@ -52,80 +52,13 @@ export function AuthIcon({
 }: {
   kind: 'mail' | 'lock' | 'person' | 'check';
 }) {
-  const c = useTheme();
-  const border = { borderColor: c.textSecondary, borderWidth: 1.5 };
   return (
-    <View
-      accessible={false}
-      style={{
-        width: 24,
-        height: 24,
-        marginRight: spacing.sm,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {kind === 'mail' ? (
-        <View
-          style={[
-            border,
-            { width: 20, height: 15, borderRadius: 3, overflow: 'hidden' },
-          ]}
-        >
-          <View
-            style={[
-              border,
-              {
-                position: 'absolute',
-                width: 14,
-                height: 14,
-                top: -9,
-                left: 1.5,
-                transform: [{ rotate: '45deg' }],
-              },
-            ]}
-          />
-        </View>
-      ) : kind === 'check' ? (
-        <Text style={{ color: c.primary, fontSize: 24 }}>✓</Text>
-      ) : (
-        <>
-          <View
-            style={[
-              border,
-              {
-                position: 'absolute',
-                width: kind === 'person' ? 9 : 10,
-                height: 10,
-                borderRadius: kind === 'person' ? 5 : 6,
-                top: 1,
-                ...(kind === 'lock'
-                  ? {
-                      borderBottomWidth: 0,
-                      borderBottomLeftRadius: 0,
-                      borderBottomRightRadius: 0,
-                    }
-                  : {}),
-              },
-            ]}
-          />
-          <View
-            style={[
-              border,
-              {
-                width: kind === 'person' ? 19 : 17,
-                height: 12,
-                borderRadius: kind === 'person' ? 7 : 3,
-                marginTop: 10,
-                backgroundColor: c.surface,
-              },
-            ]}
-          />
-        </>
-      )}
+    <View style={{ marginRight: spacing.sm }}>
+      <Icon name={kind === 'person' ? 'account' : kind} size={24} />
     </View>
   );
 }
+
 export function AuthFrame({
   title,
   subtitle,
@@ -145,21 +78,6 @@ export function AuthFrame({
       style={{ flex: 1, backgroundColor: c.background }}
       edges={['top', 'bottom', 'left', 'right']}
     >
-      <View
-        pointerEvents="none"
-        accessible={false}
-        style={{
-          position: 'absolute',
-          bottom: -120,
-          left: '-25%',
-          width: '150%',
-          height: 200,
-          backgroundColor: c.primaryTint,
-          borderTopLeftRadius: 220,
-          borderTopRightRadius: 140,
-          transform: [{ rotate: '-8deg' }],
-        }}
-      />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -179,14 +97,14 @@ export function AuthFrame({
             <View
               style={[
                 styles.brand,
-                { marginTop: back ? spacing.sm : spacing.xxxl },
+                { marginTop: back ? spacing.sm : spacing.lg },
               ]}
             >
               <Image
                 source={logo}
                 accessibilityLabel="Kanvexa logo"
                 resizeMode="contain"
-                style={{ width: 52, height: 52 }}
+                style={{ width: 40, height: 40 }}
               />
               <Text style={[typography.display, { color: c.text }]}>
                 Kanvexa
@@ -239,6 +157,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.md,
-    marginBottom: spacing.xxxl,
+    marginBottom: spacing.lg,
   },
 });

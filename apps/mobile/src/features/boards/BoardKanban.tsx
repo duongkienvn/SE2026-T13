@@ -13,6 +13,7 @@ import type { CardDueStatus, CardPreviewSummary } from '@kanban/shared';
 import {
   AvatarStack,
   Button,
+  Icon,
   CardPreview,
   DueChip,
   LabelChip,
@@ -178,7 +179,7 @@ const Preview = memo(function Preview({
           label={`Card actions for ${card.title}`}
           disabled={cardActionsDisabled}
           onPress={() => onCardActions(card)}
-          icon={<Text style={[typography.section, { color: c.text }]}>⋯</Text>}
+          icon={<Icon name="more" />}
         />
       )}
     </View>
@@ -334,9 +335,7 @@ const ColumnPanel = memo(function ColumnPanel({
             label={`Column actions for ${column.name}`}
             disabled={columnActionsDisabled}
             onPress={() => onColumnActions(column)}
-            icon={
-              <Text style={[typography.section, { color: c.text }]}>⋯</Text>
-            }
+            icon={<Icon name="more" />}
           />
         )}
       </View>

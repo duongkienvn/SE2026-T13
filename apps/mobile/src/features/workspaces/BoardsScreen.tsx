@@ -185,14 +185,8 @@ function VerifiedBoards() {
           />
         }
       >
-        <TabHeader search />
+        <TabHeader search title="Boards" />
         <View style={{ gap: spacing.xs }}>
-          <Text
-            accessibilityRole="header"
-            style={[typography.display, { color: c.text }]}
-          >
-            Boards
-          </Text>
           <Text style={[typography.body, { color: c.textSecondary }]}>
             All your boards, across workspaces.
           </Text>

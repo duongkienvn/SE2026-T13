@@ -10,8 +10,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Icon } from './Icon';
 import { Button } from './controls';
-import { radius, spacing, typography, useTheme } from './theme';
+import { density, radius, spacing, typography, useTheme } from './theme';
 
 export function Overlay({
   visible,
@@ -22,7 +23,7 @@ export function Overlay({
   placement = 'center',
   dismissible = true,
   dismissLabel = 'Dismiss',
-  respectReducedMotion = false,
+  respectReducedMotion = true,
   showHandle = false,
 }: {
   visible: boolean;
@@ -81,17 +82,25 @@ export function Overlay({
           onPress={dismissible ? onDismiss : undefined}
           style={{ flex: 1 }}
         />
-        <View style={{ maxHeight: '85%', justifyContent: 'flex-end' }}>
+        <View
+          style={{
+            maxHeight: '85%',
+            justifyContent: 'flex-end',
+            marginHorizontal: placement === 'center' ? spacing.lg : 0,
+          }}
+        >
           <SafeAreaView
             edges={['bottom']}
             style={{
-              backgroundColor: c.surface,
+              backgroundColor: c.surfaceRaised,
+              width: '100%',
+              maxWidth: placement === 'center' ? density.overlayMax : undefined,
+              alignSelf: 'center',
               borderTopLeftRadius: radius.surface,
               borderTopRightRadius: radius.surface,
               ...(footer ? { flexShrink: 1 } : {}),
               ...(placement === 'center'
                 ? {
-                    marginHorizontal: spacing.lg,
                     marginBottom: spacing.xxl,
                     borderRadius: radius.surface,
                   }
@@ -112,25 +121,46 @@ export function Overlay({
                 }}
               />
             )}
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              style={footer ? { flexShrink: 1 } : undefined}
-              contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+                paddingHorizontal: spacing.lg,
+                paddingTop: spacing.sm,
+              }}
             >
               <Text
                 accessibilityRole="header"
-                style={[typography.section, { color: c.text }]}
+                style={[
+                  typography.section,
+                  { color: c.text, flex: 1, minWidth: 120 },
+                ]}
               >
                 {title}
               </Text>
+              {dismissible && (
+                <Button
+                  variant="icon"
+                  label={`Close ${title}`}
+                  icon={<Icon name="close" />}
+                  onPress={onDismiss}
+                />
+              )}
+            </View>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              style={footer ? { flexShrink: 1 } : undefined}
+              contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+            >
               {children}
             </ScrollView>
             {footer && (
               <View
                 style={{
-                  paddingHorizontal: spacing.xl,
+                  paddingHorizontal: spacing.lg,
                   paddingVertical: spacing.sm,
-                  borderTopWidth: 1,
+                  borderTopWidth: 0.5,
                   borderTopColor: c.border,
                 }}
               >
@@ -154,7 +184,7 @@ export function Overlay({
 export function BottomSheet(
   props: Omit<Parameters<typeof Overlay>[0], 'placement'>,
 ) {
-  return <Overlay {...props} placement="bottom" />;
+  return <Overlay showHandle {...props} placement="bottom" />;
 }
 export function Dialog(
   props: Omit<Parameters<typeof Overlay>[0], 'placement'>,
@@ -261,15 +291,17 @@ export function Snackbar({
       style={{
         backgroundColor: c.surfaceSoft,
         borderColor: c.border,
-        borderWidth: 1,
         borderRadius: radius.control,
         padding: spacing.md,
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
         gap: spacing.md,
       }}
     >
-      <Text style={[typography.body, { color: c.text, flex: 1 }]}>
+      <Text
+        style={[typography.body, { color: c.text, flex: 1, minWidth: 120 }]}
+      >
         {message}
       </Text>
       {action}

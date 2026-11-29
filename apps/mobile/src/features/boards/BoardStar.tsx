@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Pressable, Text, View } from 'react-native';
 import type { SessionIdentity } from '../../infrastructure/api/session-client';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
-import { sizes, typography, useTheme } from '../../ui';
+import { Icon, sizes, typography, useTheme } from '../../ui';
 import {
   canRetryWorkspace,
   useWorkspaceRetryReady,
@@ -100,14 +100,10 @@ export function BoardStar({
             disabled || pending || sharedPending || !retryReady ? 0.55 : 1,
         }}
       >
-        <Text
-          style={[
-            typography.section,
-            { color: selected ? c.warning : c.textSecondary },
-          ]}
-        >
-          {selected ? '★' : '☆'}
-        </Text>
+        <Icon
+          name={selected ? 'star-filled' : 'star'}
+          color={selected ? c.primary : c.textSecondary}
+        />
       </Pressable>
       {failure && (
         <Text

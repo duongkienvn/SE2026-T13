@@ -309,14 +309,8 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
         }
         header={
           <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
-            <TabHeader search />
+            <TabHeader search title="My Tasks" />
             <View style={{ gap: spacing.xs }}>
-              <Text
-                accessibilityRole="header"
-                style={[typography.display, { color: c.text }]}
-              >
-                My Tasks
-              </Text>
               <Text style={[typography.body, { color: c.textSecondary }]}>
                 All tasks assigned to you, across workspaces.
               </Text>

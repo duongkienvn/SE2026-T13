@@ -8,6 +8,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Icon, type IconName } from './Icon';
 import { Button } from './controls';
 import {
   elevation,
@@ -21,9 +22,11 @@ import {
 export function Surface({
   children,
   compact,
+  variant = 'card',
 }: {
   children: ReactNode;
   compact?: boolean;
+  variant?: 'card' | 'flat' | 'group';
 }) {
   const c = useTheme();
   return (
@@ -31,7 +34,18 @@ export function Surface({
       style={[
         styles.surface,
         elevation.surface,
-        { backgroundColor: c.surface, borderColor: c.border },
+        variant === 'flat' && {
+          borderWidth: 0,
+          borderRadius: 0,
+          paddingHorizontal: 0,
+          paddingVertical: spacing.sm,
+          gap: spacing.xs,
+        },
+        variant === 'group' && { borderWidth: 0 },
+        {
+          backgroundColor: variant === 'flat' ? c.background : c.surface,
+          borderColor: c.border,
+        },
         compact && { padding: spacing.md },
       ]}
     >
@@ -77,7 +91,7 @@ export function ListRow({
   const content = (
     <>
       {leading}
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
         <Text style={[typography.strong, { color: c.text }]}>{title}</Text>
         {subtitle && (
           <Text style={[typography.supporting, { color: c.textSecondary }]}>
@@ -116,7 +130,8 @@ export function ListRow({
               borderWidth: 2,
               borderRadius: radius.control,
               borderColor: focused ? c.focus : 'transparent',
-              opacity: disabled ? 0.55 : pressed ? 0.75 : 1,
+              opacity: disabled ? 0.55 : 1,
+              backgroundColor: pressed ? c.pressed : 'transparent',
             },
           ]}
         >
@@ -233,7 +248,7 @@ export function LoadingState({ label = 'Loading' }: { label?: string }) {
       accessibilityLabel={label}
       style={styles.state}
     >
-      <ActivityIndicator color={c.primary} />
+      <ActivityIndicator color={c.primaryPressed} />
       <Text style={[typography.body, { color: c.textSecondary }]}>{label}</Text>
     </View>
   );
@@ -242,14 +257,25 @@ export function MessageState({
   title,
   description,
   action,
+  icon,
+  tone = 'neutral',
 }: {
   title: string;
   description?: string;
   action?: ReactNode;
+  icon?: IconName;
+  tone?: 'neutral' | 'danger';
 }) {
   const c = useTheme();
   return (
-    <View style={styles.state}>
+    <View style={styles.state} accessibilityLiveRegion="polite">
+      {icon && (
+        <Icon
+          name={icon}
+          size={sizes.iconLarge}
+          color={tone === 'danger' ? c.danger : c.textMuted}
+        />
+      )}
       <Text
         accessibilityRole="header"
         style={[typography.section, { color: c.text, textAlign: 'center' }]}
@@ -271,8 +297,12 @@ export function MessageState({
   );
 }
 export const EmptyState = MessageState;
-export const ErrorState = MessageState;
-export const OfflineState = MessageState;
+export function ErrorState(props: Parameters<typeof MessageState>[0]) {
+  return <MessageState {...props} icon="alert" tone="danger" />;
+}
+export function OfflineState(props: Parameters<typeof MessageState>[0]) {
+  return <MessageState {...props} icon="offline" />;
+}
 export function SegmentedControl({
   options,
   value,
@@ -313,16 +343,31 @@ export function SegmentedControl({
             borderWidth: 2,
             borderColor: focused === option.value ? c.focus : 'transparent',
             opacity: option.disabled ? 0.55 : pressed ? 0.75 : 1,
-            backgroundColor: value === option.value ? c.primary : c.surfaceSoft,
+            backgroundColor: pressed
+              ? c.pressed
+              : value === option.value
+                ? c.primaryTint
+                : 'transparent',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            paddingVertical: spacing.sm,
           })}
         >
+          {value === option.value && (
+            <Icon
+              name="check"
+              size={sizes.iconSmall}
+              color={c.primaryPressed}
+            />
+          )}
           <Text
             style={[
-              typography.strong,
-              { color: value === option.value ? c.onPrimary : c.text },
+              typography.label,
+              { color: value === option.value ? c.primaryPressed : c.text },
             ]}
           >
-            {value === option.value ? `✓ ${option.label}` : option.label}
+            {option.label}
           </Text>
         </Pressable>
       ))}
@@ -376,12 +421,7 @@ export function Checkbox({
         }}
       >
         {checked && (
-          <Text
-            allowFontScaling={false}
-            style={{ color: c.onPrimary, fontSize: 16, fontWeight: '700' }}
-          >
-            ✓
-          </Text>
+          <Icon name="check" size={sizes.iconSmall} color={c.onPrimary} />
         )}
       </View>
       <Text
@@ -429,13 +469,6 @@ export function ProgressBar({
           width: `${progress}%`,
           height: '100%',
           backgroundColor: c.primary,
-          backgroundImage: [
-            {
-              type: 'linear-gradient',
-              direction: '90deg',
-              colorStops: [{ color: c.primary }, { color: c.progressEnd }],
-            },
-          ],
         }}
       />
     </View>
@@ -534,5 +567,5 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     alignItems: 'center',
   },
-  state: { padding: spacing.xxl, gap: spacing.md, alignItems: 'center' },
+  state: { padding: spacing.lg, gap: spacing.md, alignItems: 'center' },
 });

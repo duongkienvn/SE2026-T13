@@ -2,9 +2,19 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Scaffold } from '../src/navigation/scaffold';
+import { TabHeader } from '../src/navigation/scaffold';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
+test('compact shared header identifies its current screen and retains both actions', async () => {
+  await render(<TabHeader title="My Tasks" search />);
+  expect(screen.getAllByRole('header')).toHaveLength(1);
+  expect(screen.getByRole('header', { name: 'My Tasks' })).toBeTruthy();
+  expect(screen.getByLabelText('Kanvexa logo')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Search' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Account settings' })).toBeTruthy();
+});
 
 test.each(['Home', 'My Tasks', 'Boards'])(
   '%s header opens the search route',

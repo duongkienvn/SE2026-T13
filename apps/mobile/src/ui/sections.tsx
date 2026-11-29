@@ -6,6 +6,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { Separator } from './content';
 import { spacing } from './tokens';
 
 export type VirtualSection<T> = {
@@ -82,5 +83,5 @@ export function VirtualSections<T>({
 }
 
 function RowGap() {
-  return <View style={{ height: spacing.sm }} />;
+  return <Separator />;
 }

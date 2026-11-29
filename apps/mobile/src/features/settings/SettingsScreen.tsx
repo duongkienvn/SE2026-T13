@@ -12,6 +12,8 @@ import { useMobileData } from '../../infrastructure/query/DataProvider';
 import type { DestinationPath } from '../../navigation/routes';
 import {
   AppHeader,
+  Icon,
+  type IconName,
   Button,
   ConfirmDialog,
   ListRow,
@@ -38,7 +40,7 @@ const sections: readonly {
     label: string;
     subtitle: string;
     path: DestinationPath;
-    icon: string;
+    icon: IconName;
   }[];
 }[] = [
   {
@@ -48,19 +50,19 @@ const sections: readonly {
         label: 'Profile',
         subtitle: 'Your name and private photo',
         path: '/profile',
-        icon: '○',
+        icon: 'account',
       },
       {
         label: 'Change email',
         subtitle: 'Verify a new email address',
         path: '/change-email',
-        icon: '@',
+        icon: 'mail',
       },
       {
         label: 'Notification preferences',
         subtitle: 'In-app, push and quiet hours',
         path: '/notification-preferences',
-        icon: '◉',
+        icon: 'inbox',
       },
     ],
   },
@@ -71,13 +73,13 @@ const sections: readonly {
         label: 'Appearance',
         subtitle: 'Light, dark or match system',
         path: '/appearance',
-        icon: '◐',
+        icon: 'sun',
       },
       {
         label: 'Preferences',
         subtitle: 'Timezone, dates and week start',
         path: '/preferences',
-        icon: '▦',
+        icon: 'calendar',
       },
     ],
   },
@@ -88,19 +90,19 @@ const sections: readonly {
         label: 'Security',
         subtitle: 'Password and account protection',
         path: '/security',
-        icon: '◇',
+        icon: 'lock',
       },
       {
         label: 'Connected accounts',
         subtitle: 'Your linked Google account',
         path: '/connected-accounts',
-        icon: '↔',
+        icon: 'link',
       },
       {
         label: 'Data & Privacy',
         subtitle: 'Export, privacy and account deletion',
         path: '/data-privacy',
-        icon: '▤',
+        icon: 'document',
       },
     ],
   },
@@ -205,14 +207,7 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
                   refreshKey={query.dataUpdatedAt}
                 />
               }
-              trailing={
-                <Text
-                  accessible={false}
-                  style={{ color: c.textMuted, fontSize: 24 }}
-                >
-                  ›
-                </Text>
-              }
+              trailing={<Icon name="chevron-right" size={16} />}
             />
           </Surface>
         )}
@@ -247,22 +242,13 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
                           borderRadius: 10,
                           alignItems: 'center',
                           justifyContent: 'center',
-                          backgroundColor: c.primaryTint,
+                          backgroundColor: 'transparent',
                         }}
                       >
-                        <Text style={{ color: c.primary, fontSize: 22 }}>
-                          {item.icon}
-                        </Text>
+                        <Icon name={item.icon} />
                       </View>
                     }
-                    trailing={
-                      <Text
-                        accessible={false}
-                        style={{ color: c.textMuted, fontSize: 24 }}
-                      >
-                        ›
-                      </Text>
-                    }
+                    trailing={<Icon name="chevron-right" size={16} />}
                   />
                 </View>
               ))}

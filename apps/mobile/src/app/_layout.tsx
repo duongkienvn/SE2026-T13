@@ -1,6 +1,7 @@
 import { nativeRealtime } from '../infrastructure/realtime/native-realtime';
 import { RealtimeProvider } from '../infrastructure/realtime/RealtimeProvider';
 import { AccountThemeProvider } from '../features/preferences/AccountThemeProvider';
+import { InboxUnreadProvider } from '../features/notifications/InboxUnreadProvider';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { verifySharedCompatibility } from '../bootstrap/shared-compatibility';
 import { nativeData, nativeSession } from '../infrastructure/query/native-data';
@@ -80,7 +81,9 @@ export default function RootLayout() {
             <WorkspaceSelectionProvider>
               <PushContext.Provider value={nativePush}>
                 <AccountThemeProvider>
-                  <NavigationRoot adapter={navigationAdapter} />
+                  <InboxUnreadProvider>
+                    <NavigationRoot adapter={navigationAdapter} />
+                  </InboxUnreadProvider>
                 </AccountThemeProvider>
               </PushContext.Provider>
             </WorkspaceSelectionProvider>

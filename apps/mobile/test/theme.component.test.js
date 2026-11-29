@@ -36,11 +36,8 @@ test('components follow system theme changes and respect explicit overrides', as
   ).toBe(palettes.light.progressTrack);
   expect(
     StyleSheet.flatten(screen.getByRole('progressbar').children[0].props.style)
-      .backgroundImage[0].colorStops,
-  ).toEqual([
-    { color: palettes.light.primary },
-    { color: palettes.light.progressEnd },
-  ]);
+      .backgroundImage,
+  ).toBeUndefined();
   useColorScheme.mockReturnValue('dark');
   await rerender(component('system'));
   expect(background()).toBe(palettes.dark.primary);
@@ -50,11 +47,8 @@ test('components follow system theme changes and respect explicit overrides', as
   ).toBe(palettes.dark.progressTrack);
   expect(
     StyleSheet.flatten(screen.getByRole('progressbar').children[0].props.style)
-      .backgroundImage[0].colorStops,
-  ).toEqual([
-    { color: palettes.dark.primary },
-    { color: palettes.dark.progressEnd },
-  ]);
+      .backgroundImage,
+  ).toBeUndefined();
   await rerender(component('light'));
   expect(background()).toBe(palettes.light.primary);
   useColorScheme.mockReturnValue('light');

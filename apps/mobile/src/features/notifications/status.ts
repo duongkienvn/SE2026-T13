@@ -1,5 +1,6 @@
 import { ApiError } from '../../infrastructure/api/errors.ts';
-export function inboxErrorMessage(error: unknown) {
+export function inboxErrorMessage(error: unknown, online = true) {
+  if (!online) return 'You’re offline. Reconnect to refresh your Inbox.';
   if (error instanceof ApiError) {
     if (error.status === 429)
       return 'Too many requests. Wait before trying again.';

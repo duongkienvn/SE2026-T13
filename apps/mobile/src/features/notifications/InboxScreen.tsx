@@ -10,6 +10,7 @@ import {
 } from '../../infrastructure/api/session-client';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
 import { ApiError } from '../../infrastructure/api/errors';
+import { queryKeys } from '../../infrastructure/query/keys';
 import { TabHeader } from '../../navigation/scaffold';
 import {
   Button,
@@ -61,10 +62,13 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
   const rows = inboxRows(usable ? (list.data?.pages ?? []) : []);
   const count =
     eligible &&
+    !mutation.pending &&
     !mutation.mustReview &&
-    unread.isFetchedAfterMount &&
-    !unread.isError &&
-    !unread.isRefetching
+    sameIdentity(identity, data.getIdentity()) &&
+    data.resources.readable(queryKeys.unreadCount(identity)) &&
+    unread.isSuccess &&
+    !unread.isPaused &&
+    !unread.isFetching
       ? unread.data
       : undefined;
   const canRefresh =
@@ -218,19 +222,13 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
         }
         header={
           <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
-            <TabHeader search={false} />
+            <TabHeader search={false} title="Inbox" />
             <Button
               label="Notification preferences"
               variant="link"
               onPress={() => router.push('/notification-preferences')}
             />
             <View style={{ gap: spacing.xs }}>
-              <Text
-                accessibilityRole="header"
-                style={[typography.display, { color: c.text }]}
-              >
-                Inbox
-              </Text>
               <Text style={[typography.body, { color: c.textSecondary }]}>
                 Updates from your boards, tasks, and team.
               </Text>
@@ -369,7 +367,8 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
                   accessibilityLiveRegion="polite"
                   style={{ color: c.text }}
                 >
-                  Unread count unavailable. {inboxErrorMessage(unread.error)}
+                  Unread count unavailable.{' '}
+                  {inboxErrorMessage(unread.error, online)}
                 </Text>
                 <Button
                   label="Retry unread count"
