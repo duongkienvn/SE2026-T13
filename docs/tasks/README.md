@@ -99,6 +99,8 @@ chưa triển khai. Mục lục dưới đây liệt kê toàn bộ task documen
 
 ## Frontend tasks
 
+- [MOB-46 Quiet Precision mobile design system and navigation](frontend/mob-46-design-system.md)
+
 - [MOB-45 Bounded productivity rendering and Calendar loading](frontend/mob-45-productivity-calendar-performance.md)
 - [MOB-44 Private assignee avatars and filter draft preservation](frontend/mob-44-avatar-filter-drafts.md)
 - [MOB-43 Account timezone and deadline reconciliation](frontend/mob-43-deadline-reconciliation.md)

@@ -2,7 +2,7 @@
 
 > **Document:** `KANVEXA_MOBILE_DESIGN_SPEC.md`\
 > **Version:** 1.1 — Quiet Precision visual direction approved\
-> **Date:** 2026-11-07\
+> **Date:** 2026-11-29 (original baseline: 2026-11-07)\
 > **Product:** Kanvexa Mobile (Android + iOS)\
 > **Status:** The **10 primary screen groups and visual direction** were approved by the product owner in conversation. The behavioral, API-alignment, accessibility and implementation rules below are the proposed implementation specification; they do not imply that every illustrative control in the images is already backed by an API.\
 > **Audience:** Product owner, UI implementers, Codex, code reviewers and QA.\
@@ -57,11 +57,11 @@ The other Board menu/Create Card sketches in the conversation were **not** subst
 ## 1. Product design principles
 
 1. **Same product, mobile-native usage:** Full functional parity with _supported_ Kanvexa Web capabilities; layout and controls are optimized for touch instead of mimicking desktop.
-2. **Calm professional SaaS:** Light, airy, neutral surfaces; navy text; restrained indigo/violet emphasis; teal/blue only where semantically useful or native to the official logo.
+2. **Quiet Precision:** Compact, content-first neutral white/graphite surfaces; clear type hierarchy; restrained Kanvexa indigo for actions/selection. Keep purposeful work-card, Board-preview and overlay surfaces; use continuous productivity lists.
 3. **Content first:** Work items, due dates, collaborators and boards are the focus. Avoid decorative charts, huge illustrations and repeated marketing banners in authenticated screens.
 4. **One clear primary action:** A screen may have many tools, but one obvious CTA. Destructive actions remain intentionally separate.
 5. **Progressive disclosure:** Compact cards and lists at the overview layer; dense metadata in detail views, bottom sheets, contextual menus and filters.
-6. **Continuous hierarchy:** Brand header → screen heading → active view/filter controls → prioritized content → contextual actions.
+6. **Continuous hierarchy:** Compact branded context header → active view/filter controls → prioritized content → contextual actions. Avoid repeated large brand/title/helper stacks.
 7. **Readability at real phone sizes:** No clipped headings, cut-off actions, inaccessible pills or nested scrolling traps.
 8. **Honest UI:** Never claim a mutation succeeded, a notification was delivered, a timer/reminder is enabled, or another person is online without authoritative confirmation.
 9. **Safe collaboration:** Permissions, realtime updates, access revocation and unsaved edits matter as much as the appearance.

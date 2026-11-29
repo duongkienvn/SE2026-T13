@@ -466,9 +466,9 @@ test('dark theme uses theme tokens for the Google action and divider; label stay
   );
   const button = screen.getByRole('button', { name: GOOGLE });
   const style = [button.props.style].flat(Infinity).filter(Boolean);
-  expect(style.some((s) => s.backgroundColor === palettes.dark.surface)).toBe(
-    true,
-  );
+  expect(
+    style.some((s) => s.backgroundColor === palettes.dark.surfaceSoft),
+  ).toBe(true);
   const label = screen.getByText(GOOGLE);
   expect([label.props.style].flat(Infinity)).toContainEqual(
     expect.objectContaining({ color: palettes.dark.text, flexShrink: 1 }),

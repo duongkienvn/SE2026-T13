@@ -363,7 +363,8 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
                   accessibilityLiveRegion="polite"
                   style={{ color: c.text }}
                 >
-                  Unread count unavailable. {inboxErrorMessage(unread.error)}
+                  Unread count unavailable.{' '}
+                  {inboxErrorMessage(unread.error, online)}
                 </Text>
                 <Button
                   label="Retry unread count"

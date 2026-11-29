@@ -38,10 +38,14 @@ export function Surface({
           borderWidth: 0,
           borderRadius: 0,
           paddingHorizontal: 0,
-          paddingVertical: spacing.md,
+          paddingVertical: spacing.sm,
+          gap: spacing.xs,
         },
         variant === 'group' && { borderWidth: 0 },
-        { backgroundColor: c.surface, borderColor: c.border },
+        {
+          backgroundColor: variant === 'flat' ? c.background : c.surface,
+          borderColor: c.border,
+        },
         compact && { padding: spacing.md },
       ]}
     >
@@ -244,7 +248,7 @@ export function LoadingState({ label = 'Loading' }: { label?: string }) {
       accessibilityLabel={label}
       style={styles.state}
     >
-      <ActivityIndicator color={c.primary} />
+      <ActivityIndicator color={c.primaryPressed} />
       <Text style={[typography.body, { color: c.textSecondary }]}>{label}</Text>
     </View>
   );
@@ -351,12 +355,16 @@ export function SegmentedControl({
           })}
         >
           {value === option.value && (
-            <Icon name="check" size={sizes.iconSmall} color={c.primary} />
+            <Icon
+              name="check"
+              size={sizes.iconSmall}
+              color={c.primaryPressed}
+            />
           )}
           <Text
             style={[
               typography.label,
-              { color: value === option.value ? c.primary : c.text },
+              { color: value === option.value ? c.primaryPressed : c.text },
             ]}
           >
             {option.label}

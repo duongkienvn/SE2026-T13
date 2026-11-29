@@ -48,6 +48,7 @@ test('core text, status and button pairs have readable contrast', () => {
       for (const background of [
         c.surface,
         c.surfaceSoft,
+        c.surfaceRaised,
         c.primaryTint,
         c.background,
       ]) {
@@ -68,6 +69,8 @@ test('core text, status and button pairs have readable contrast', () => {
         `${c.controlBorder} on ${background}`,
       );
     }
+    assert.ok(contrast(c.onDanger, c.danger) >= 4.5);
+    assert.ok(contrast(c.primaryPressed, c.primaryTint) >= 4.5);
     assert.ok(contrast(c.onPrimary, c.primary) >= 4.5);
     assert.ok(contrast(c.onPrimary, c.primaryPressed) >= 4.5);
     assert.ok(contrast(c.surface, c.danger) >= 4.5);

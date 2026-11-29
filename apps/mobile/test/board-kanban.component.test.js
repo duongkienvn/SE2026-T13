@@ -1948,7 +1948,10 @@ test.each(['Board', 'Table'])(
       await act(() => env.realtime.revokeBoard(boardId));
       await screen.findByText('Board unavailable');
       expect(screen.queryByLabelText('Search cards')).toBeNull();
-      expect(images()).toHaveLength(0);
+      // Local feedback glyphs may remain; revoked media must not.
+      expect(images().filter((image) => image.props.source?.uri)).toHaveLength(
+        0,
+      );
       const revokedReads = env.reads('/cards').length;
       await act(() => jest.advanceTimersByTime(60_000));
       await act(() => listeners.forEach((callback) => callback('active')));

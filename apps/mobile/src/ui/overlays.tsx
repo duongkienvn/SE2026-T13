@@ -121,36 +121,38 @@ export function Overlay({
                 }}
               />
             )}
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+                paddingHorizontal: spacing.lg,
+                paddingTop: spacing.sm,
+              }}
+            >
+              <Text
+                accessibilityRole="header"
+                style={[
+                  typography.section,
+                  { color: c.text, flex: 1, minWidth: 120 },
+                ]}
+              >
+                {title}
+              </Text>
+              {dismissible && (
+                <Button
+                  variant="icon"
+                  label={`Close ${title}`}
+                  icon={<Icon name="close" />}
+                  onPress={onDismiss}
+                />
+              )}
+            </View>
             <ScrollView
               keyboardShouldPersistTaps="handled"
               style={footer ? { flexShrink: 1 } : undefined}
               contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
             >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: spacing.sm,
-                }}
-              >
-                <Text
-                  accessibilityRole="header"
-                  style={[
-                    typography.section,
-                    { color: c.text, flex: 1, minWidth: 120 },
-                  ]}
-                >
-                  {title}
-                </Text>
-                {dismissible && (
-                  <Button
-                    variant="icon"
-                    label={`Close ${title}`}
-                    icon={<Icon name="close" />}
-                    onPress={onDismiss}
-                  />
-                )}
-              </View>
               {children}
             </ScrollView>
             {footer && (

@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
+import { Buffer } from 'node:buffer';
 
 // Original Kanvexa line glyphs. Native Image/NativeTabs need no SVG renderer.
 // Reuse Expo's installed image pipeline; no runtime or native dependency added.
@@ -10,6 +11,8 @@ const cli = createRequire(expo.resolve('@expo/cli'));
 const images = createRequire(cli.resolve('@expo/image-utils'));
 const sharp = images('sharp');
 const paths = {
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
   home: '<path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/>',
   tasks: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   boards:
@@ -42,6 +45,8 @@ const paths = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>',
   offline:
     '<path d="m3 3 18 18M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 9-2m-6 6a6 6 0 0 1 8 0M12 20v.1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  link: '<path d="m10 13 4-4M8 15l-2 2a4 4 0 0 1-5-6l5-5a4 4 0 0 1 6 0m0 12a4 4 0 0 0 6 0l5-5a4 4 0 0 0-6-5l-2 2"/>',
 };
 const out = new URL('../assets/ui-icons/', import.meta.url);
 await mkdir(out, { recursive: true });
