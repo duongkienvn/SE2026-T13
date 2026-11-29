@@ -1,5 +1,10 @@
 /* global jest, test, expect, afterEach */
 import { URL } from 'node:url';
+import { Text } from 'react-native';
+import {
+  InboxUnreadProvider,
+  useInboxUnread,
+} from '../src/features/notifications/InboxUnreadProvider';
 import {
   act,
   fireEvent,
@@ -62,7 +67,18 @@ function wire(data, status = 200, retryAfter = null, meta) {
       }),
   };
 }
-async function setup(rows = [notification()], override, mode = 'dark') {
+function ShellCount() {
+  const count = useInboxUnread();
+  return <Text testID="shell-count">{String(count)}</Text>;
+}
+async function setup(
+  rows = [notification()],
+  override,
+  mode = 'dark',
+  shellFirst = false,
+) {
+  let showInbox = !shellFirst;
+  if (shellFirst) focusManager.setFocused(false);
   mockNavigate.mockClear();
   mockPush.mockClear();
   mockFocused = true;
@@ -148,7 +164,14 @@ async function setup(rows = [notification()], override, mode = 'dark') {
     <SessionProvider manager={manager}>
       <DataProvider layer={data}>
         <ThemeContext.Provider value={mode}>
-          <InboxScreen />
+          {shellFirst ? (
+            <InboxUnreadProvider>
+              <ShellCount />
+              {showInbox && <InboxScreen />}
+            </InboxUnreadProvider>
+          ) : (
+            <InboxScreen />
+          )}
         </ThemeContext.Provider>
       </DataProvider>
     </SessionProvider>
@@ -161,6 +184,10 @@ async function setup(rows = [notification()], override, mode = 'dark') {
     requests,
     rows,
     rerender: () => view.rerender(tree()),
+    openInbox: async () => {
+      showInbox = true;
+      await view.rerender(tree());
+    },
     dispose: async () => {
       await view.unmount();
       data.dispose();
@@ -174,6 +201,31 @@ afterEach(() => {
   onlineManager.setOnline(true);
   focusManager.setFocused(true);
   jest.useRealTimers();
+});
+
+test('Inbox immediately reuses the fresh authorized shell count without a duplicate count request', async () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now());
+  const env = await setup([notification()], undefined, 'dark', true);
+  const countRequests = () =>
+    env.requests.filter(({ url }) => url.pathname.endsWith('/unread-count'));
+  try {
+    await waitFor(() =>
+      expect(screen.getByTestId('shell-count').props.children).toBe('1'),
+    );
+    expect(countRequests()).toHaveLength(1);
+    await env.openInbox();
+    await screen.findByText(notification().summary);
+    expect(
+      screen.getByRole('button', { name: 'Unread, 1 unread notifications' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Mark all as read' }),
+    ).not.toBeDisabled();
+    expect(countRequests()).toHaveLength(1);
+  } finally {
+    await env.dispose();
+    now.mockRestore();
+  }
 });
 
 test('Inbox opens Notification preferences without changing notification read state', async () => {

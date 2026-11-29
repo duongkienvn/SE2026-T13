@@ -10,6 +10,7 @@ import {
 } from '../../infrastructure/api/session-client';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
 import { ApiError } from '../../infrastructure/api/errors';
+import { queryKeys } from '../../infrastructure/query/keys';
 import { TabHeader } from '../../navigation/scaffold';
 import {
   Button,
@@ -61,10 +62,13 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
   const rows = inboxRows(usable ? (list.data?.pages ?? []) : []);
   const count =
     eligible &&
+    !mutation.pending &&
     !mutation.mustReview &&
-    unread.isFetchedAfterMount &&
-    !unread.isError &&
-    !unread.isRefetching
+    sameIdentity(identity, data.getIdentity()) &&
+    data.resources.readable(queryKeys.unreadCount(identity)) &&
+    unread.isSuccess &&
+    !unread.isPaused &&
+    !unread.isFetching
       ? unread.data
       : undefined;
   const canRefresh =

@@ -283,6 +283,12 @@ test.each([USER_A, USER_B])(
     try {
       await waitFor(() => expect(delayed).toBeDefined());
       await expectCount('unavailable');
+      const previousIdentity = env.identity();
+      expect(
+        env.data.queryClient.getQueryState(
+          queryKeys.unreadCount(previousIdentity),
+        ),
+      ).toBeDefined();
       hold = false;
       env.count(1);
       await act(async () => {
@@ -292,13 +298,19 @@ test.each([USER_A, USER_B])(
       await act(async () => delayed(wire({ count: 99 })));
       await expectCount(1);
       expect(mockMounted).toHaveBeenCalledTimes(1);
-      await act(async () => env.manager.logout());
-      await expectCount('unavailable');
+      const logoutIdentity = env.identity();
       expect(
         env.data.queryClient.getQueryData(
-          queryKeys.unreadCount({ userId: USER_A, generation: 1 }),
+          queryKeys.unreadCount(logoutIdentity),
         ),
-      ).toBeUndefined();
+      ).toBe(1);
+      await act(async () => env.manager.logout());
+      await expectCount('unavailable');
+      for (const identity of [previousIdentity, logoutIdentity]) {
+        expect(
+          env.data.queryClient.getQueryState(queryKeys.unreadCount(identity)),
+        ).toBeUndefined();
+      }
     } finally {
       await env.dispose();
     }
