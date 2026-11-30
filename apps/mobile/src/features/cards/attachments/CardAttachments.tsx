@@ -4,6 +4,7 @@ import { ApiError } from '../../../infrastructure/api/errors';
 import {
   BottomSheet,
   Button,
+  Icon,
   ListRow,
   Separator,
   Skeleton,
@@ -19,7 +20,10 @@ import {
   useWorkspaceOnline,
   useWorkspaceRetryReady,
 } from '../../workspaces/status';
-import type { CardDetailSectionProps } from '../detail/sections';
+import {
+  CardSectionTitle,
+  type CardDetailSectionProps,
+} from '../detail/sections';
 import type { Attachment } from './api';
 import { useAttachmentActions, useAttachments } from './hooks';
 import { attachmentError, CARD_LIMIT, displayName, httpsUrl } from './policy';
@@ -94,22 +98,7 @@ function AttachmentIcon({ file = false }: { file?: boolean }) {
   );
 }
 function OptionsIcon() {
-  const c = useTheme();
-  return (
-    <View accessible={false} style={{ flexDirection: 'row', gap: 3 }}>
-      {[0, 1, 2].map((i) => (
-        <View
-          key={i}
-          style={{
-            width: 3,
-            height: 3,
-            borderRadius: radius.pill,
-            backgroundColor: c.textSecondary,
-          }}
-        />
-      ))}
-    </View>
-  );
+  return <Icon name="more" />;
 }
 function metadata(row: Attachment) {
   const bytes = row.byteSize ?? 0;
@@ -220,12 +209,7 @@ export function CardAttachments({ context }: CardDetailSectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <Text
-          accessibilityRole="header"
-          style={[typography.strong, { color: c.text, flex: 1 }]}
-        >
-          Attachments
-        </Text>
+        <CardSectionTitle title="Attachments" icon="link" />
         {total !== undefined && (
           <Text
             style={[
@@ -314,16 +298,16 @@ export function CardAttachments({ context }: CardDetailSectionProps) {
         </Surface>
       )}
       {query.isSuccess && !rows.length && (
-        <Surface>
+        <View style={{ gap: spacing.xs }}>
           <Text style={[typography.strong, { color: c.text }]}>
             No attachments
           </Text>
-          <Text style={[typography.body, { color: c.textSecondary }]}>
+          <Text style={[typography.supporting, { color: c.textSecondary }]}>
             {writable
               ? 'Add an HTTPS link or a private file to this card.'
               : 'This card has no attachments.'}
           </Text>
-        </Surface>
+        </View>
       )}
       {rows.length > 0 && (
         <Surface compact>

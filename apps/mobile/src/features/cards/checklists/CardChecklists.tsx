@@ -6,12 +6,12 @@ import {
   Button,
   Checkbox,
   ErrorState,
+  Icon,
   ProgressBar,
   Separator,
   Skeleton,
   Surface,
   TextField,
-  radius,
   spacing,
   typography,
   useTheme,
@@ -21,7 +21,10 @@ import {
   useWorkspaceRetryReady,
   workspaceErrorMessage,
 } from '../../workspaces/status';
-import type { CardDetailSectionProps } from '../detail/sections';
+import {
+  CardSectionTitle,
+  type CardDetailSectionProps,
+} from '../detail/sections';
 import { moveAnchor, type CardPlacement } from '../ordering';
 import {
   ITEM_LENGTH,
@@ -83,20 +86,6 @@ function ProgressLine({
   );
 }
 
-function SectionIcon() {
-  const c = useTheme();
-  return (
-    <View
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      style={[styles.icon, { borderColor: c.primaryPressed }]}
-    >
-      <View style={[styles.check, { borderColor: c.primaryPressed }]} />
-    </View>
-  );
-}
-
 function Options({
   label,
   disabled,
@@ -106,27 +95,13 @@ function Options({
   disabled: boolean;
   onPress: () => void;
 }) {
-  const c = useTheme();
   return (
     <Button
       label={label}
       disabled={disabled}
       onPress={onPress}
       variant="icon"
-      icon={
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          style={styles.dots}
-        >
-          {[0, 1, 2].map((dot) => (
-            <View
-              key={dot}
-              style={[styles.dot, { backgroundColor: c.textSecondary }]}
-            />
-          ))}
-        </View>
-      }
+      icon={<Icon name="more" />}
     />
   );
 }
@@ -411,13 +386,7 @@ export function CardChecklists({ context }: CardDetailSectionProps) {
     <View style={{ gap: spacing.md }}>
       <View style={styles.line}>
         <View style={styles.heading}>
-          <SectionIcon />
-          <Text
-            accessibilityRole="header"
-            style={[typography.strong, styles.flex, { color: c.text }]}
-          >
-            Checklists
-          </Text>
+          <CardSectionTitle title="Checklists" icon="check" />
         </View>
         {mayEdit && (
           <Button
@@ -782,21 +751,4 @@ const styles = StyleSheet.create({
   },
   itemRow: { flexDirection: 'row', alignItems: 'center' },
   number: { fontVariant: ['tabular-nums'] },
-  icon: {
-    width: 16,
-    height: 16,
-    borderWidth: 1,
-    borderRadius: radius.small,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  check: {
-    width: 5,
-    height: 9,
-    borderRightWidth: 1.5,
-    borderBottomWidth: 1.5,
-    transform: [{ rotate: '45deg' }],
-  },
-  dots: { flexDirection: 'row', gap: 3 },
-  dot: { width: 3, height: 3, borderRadius: 2 },
 });
