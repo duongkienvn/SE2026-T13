@@ -307,7 +307,7 @@ test('All/Unread pagination resets and a confirmed read removes its row from Unr
   try {
     await screen.findByText('Update 0');
     expect(screen.queryByText('Update 20')).toBeNull();
-    await press('Load more notifications');
+    await press('Load more');
     await scrollList('inbox-scroll');
     await screen.findByText('Update 20');
     await press('Unread, 21 unread notifications');
@@ -320,7 +320,7 @@ test('All/Unread pagination resets and a confirmed read removes its row from Unr
     await scrollList('inbox-scroll');
     await screen.findByText('Update 20');
     expect(
-      screen.queryByRole('button', { name: 'Load more notifications' }),
+      screen.queryByRole('button', { name: 'Load more' }),
     ).toBeNull();
     await press('All');
     await screen.findByText('Update 0');
@@ -516,7 +516,7 @@ test('shrinking last page drops obsolete rows and refreshes the independent unre
   });
   try {
     await screen.findByText('Earlier 0');
-    await press('Load more notifications');
+    await press('Load more');
     await screen.findByText('Current notification');
     expect(screen.queryByText('Earlier 0')).toBeNull();
     await screen.findByRole('button', {
@@ -646,7 +646,7 @@ test('partial pagination failure retains loaded rows and retries only the reques
   );
   try {
     await screen.findByText('Page item 0');
-    await press('Load more notifications');
+    await press('Load more');
     await screen.findByText(
       'Couldn’t load the next page. Your loaded notifications are below.',
     );
@@ -671,7 +671,7 @@ test('preference failure falls back to UTC and local calendar labels advance at 
   );
   try {
     await screen.findByRole('header', { name: 'Today' });
-    expect(screen.getByText('Dates in UTC')).toBeTruthy();
+    expect(screen.getByText('Date preferences unavailable. Using UTC.')).toBeTruthy();
     const before = env.requests.length;
     await act(() => jest.advanceTimersByTimeAsync(30_001));
     expect(screen.getByRole('header', { name: 'Yesterday' })).toBeTruthy();
@@ -696,9 +696,8 @@ test('saved timezone and date format determine grouping and time independently o
     'light',
   );
   try {
-    await screen.findByText('Dates in America/New_York');
     // Preferences can resolve before the notification page; wait for the row.
-    expect(await screen.findByText('18/11/2026 · 20:00')).toBeTruthy();
+    expect(await screen.findByText(/18\/11\/2026 · 20:00/)).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Open notification:/ }).props
         .accessibilityLabel,

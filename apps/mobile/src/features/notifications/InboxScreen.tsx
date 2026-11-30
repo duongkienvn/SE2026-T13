@@ -1,7 +1,7 @@
 import type { NotificationResponse } from '@kanban/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { RefreshControl, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSessionSnapshot } from '../../infrastructure/auth/SessionProvider';
 import {
@@ -20,6 +20,7 @@ import {
   typography,
   useTheme,
 } from '../../ui';
+import { Icon } from '../../ui/Icon';
 import { compactUnread } from './grouping';
 import { InboxSections } from './InboxSections';
 import { inboxRows } from './queries';
@@ -221,56 +222,53 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
           />
         }
         header={
-          <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
+          <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
             <TabHeader search={false} title="Inbox" />
-            <Button
-              label="Notification preferences"
-              variant="link"
-              onPress={() => router.push('/notification-preferences')}
-            />
-            <View style={{ gap: spacing.xs }}>
-              <Text style={[typography.body, { color: c.textSecondary }]}>
-                Updates from your boards, tasks, and team.
-              </Text>
-            </View>
             <View
               style={{
                 flexDirection: 'row',
-                flexWrap: 'wrap',
                 alignItems: 'center',
                 gap: spacing.sm,
               }}
             >
-              <FilterChip
-                label="All"
-                selected={inbox.filter === 'all'}
-                disabled={!!mutation.pending}
-                onPress={() => {
-                  cancelOpen();
-                  setNotice('');
-                  inbox.changeFilter('all');
-                }}
-              />
-              <FilterChip
-                label={
-                  'Unread' +
-                  (count === undefined ? '' : ' · ' + compactUnread(count))
-                }
-                accessibilityLabel={
-                  count === undefined
-                    ? 'Unread'
-                    : `Unread, ${count} unread notifications`
-                }
-                selected={inbox.filter === 'unread'}
-                disabled={!!mutation.pending}
-                onPress={() => {
-                  cancelOpen();
-                  setNotice('');
-                  inbox.changeFilter('unread');
-                }}
-              />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: spacing.sm }}
+                style={{ flex: 1 }}
+              >
+                <FilterChip
+                  label="All"
+                  selected={inbox.filter === 'all'}
+                  disabled={!!mutation.pending}
+                  onPress={() => {
+                    cancelOpen();
+                    setNotice('');
+                    inbox.changeFilter('all');
+                  }}
+                />
+                <FilterChip
+                  label={
+                    'Unread' +
+                    (count === undefined ? '' : ' · ' + compactUnread(count))
+                  }
+                  accessibilityLabel={
+                    count === undefined
+                      ? 'Unread'
+                      : `Unread, ${count} unread notifications`
+                  }
+                  selected={inbox.filter === 'unread'}
+                  disabled={!!mutation.pending}
+                  onPress={() => {
+                    cancelOpen();
+                    setNotice('');
+                    inbox.changeFilter('unread');
+                  }}
+                />
+              </ScrollView>
               <Button
-                label="Mark all as read"
+                label="Mark all read"
+                accessibilityLabel="Mark all as read"
                 variant="secondary"
                 loading={mutation.pending === 'all'}
                 disabled={
@@ -286,17 +284,20 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
                   void commands.readAll().catch(() => undefined);
                 }}
               />
+              <Button
+                label="Preferences"
+                accessibilityLabel="Notification preferences"
+                variant="secondary"
+                icon={<Icon name="settings" size={16} color={c.textSecondary} />}
+                onPress={() => router.push('/notification-preferences')}
+              />
             </View>
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
-              Dates in {inbox.dates.timeZone}
-            </Text>
             {inbox.preferences.isError && (
               <Text
                 accessibilityLiveRegion="polite"
-                style={[typography.supporting, { color: c.textSecondary }]}
+                style={[typography.caption, { color: c.textMuted }]}
               >
-                Could not refresh date preferences. Dates use{' '}
-                {inbox.dates.timeZone}.
+                Date preferences unavailable. Using {inbox.dates.timeZone}.
               </Text>
             )}
             {!!message && (
@@ -333,13 +334,14 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
               <View style={{ gap: spacing.sm }}>
                 <Text
                   accessibilityLiveRegion="polite"
-                  style={{ color: c.text }}
+                  style={[typography.body, { color: c.text }]}
                 >
                   {inboxErrorMessage(mutation.error)}
                 </Text>
                 {!!rows.length && !notice && !message && (
                   <Button
                     label="Refresh Inbox"
+                    variant="secondary"
                     disabled={!canRefresh}
                     onPress={() => void refresh()}
                   />
@@ -347,74 +349,55 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
               </View>
             )}
             {!!notice && (
-              <View style={{ gap: spacing.sm }}>
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={{ color: c.text }}
-                >
-                  {notice}
-                </Text>
-                <Button
-                  label="Refresh Inbox"
-                  disabled={!canRefresh}
-                  onPress={() => void refresh()}
-                />
-              </View>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[typography.body, { color: c.text }]}
+              >
+                {notice}
+              </Text>
             )}
             {unread.isError && !mutation.mustReview && (
-              <View style={{ gap: spacing.sm }}>
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={{ color: c.text }}
-                >
-                  Unread count unavailable.{' '}
-                  {inboxErrorMessage(unread.error, online)}
-                </Text>
-                <Button
-                  label="Retry unread count"
-                  disabled={
-                    !eligible ||
-                    !inbox.countReady ||
-                    !!mutation.pending ||
-                    unread.isFetching
-                  }
-                  onPress={() => {
-                    void unread.refetch({ cancelRefetch: false });
-                  }}
-                />
-              </View>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[typography.caption, { color: c.textMuted }]}
+              >
+                Unread count unavailable.{' '}
+                {inboxErrorMessage(unread.error, online)}
+              </Text>
             )}
             {list.isFetching && !list.isFetchingNextPage && (
-              <View testID="inbox-skeleton" style={{ gap: spacing.sm }}>
-                <Skeleton height={70} />
-                <Skeleton height={70} />
-                <Skeleton height={70} />
+              <View testID="inbox-skeleton" style={{ gap: spacing.md }}>
+                <Skeleton width="90%" height={56} />
+                <Skeleton width="90%" height={56} />
+                <Skeleton width="90%" height={56} />
               </View>
             )}
             {usable && !rows.length && !!list.data && (
-              <View style={{ gap: spacing.sm }}>
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={[typography.body, { color: c.textSecondary }]}
-                >
-                  {inbox.filter === 'all'
-                    ? 'No notifications yet.'
-                    : 'No unread notifications.'}
-                </Text>
-                <Button
-                  label="Refresh Inbox"
-                  disabled={!canRefresh}
-                  onPress={() => void refresh()}
-                />
-              </View>
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[typography.body, { color: c.textSecondary }]}
+              >
+                {inbox.filter === 'all'
+                  ? 'No notifications yet.'
+                  : 'No unread notifications.'}
+              </Text>
             )}
           </View>
         }
         footer={
-          <View style={{ gap: spacing.lg, paddingTop: spacing.lg }}>
+          <View style={{ gap: spacing.md, paddingTop: spacing.md }}>
+            {usable && !!list.data?.pages.length && (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[typography.caption, typography.numeric, { color: c.textMuted }]}
+              >
+                {rows.length} loaded · {list.data.pages.at(-1)!.meta.total} total
+              </Text>
+            )}
             {usable && list.hasNextPage && !list.isFetchNextPageError && (
               <Button
-                label="Load more notifications"
+                label="Load more"
+                variant="secondary"
                 loading={list.isFetchingNextPage}
                 disabled={!inbox.listReady || !!mutation.pending}
                 onPress={() => void loadMore()}

@@ -1,7 +1,8 @@
 import { TaskGroup, type TaskCardSummary } from '@kanban/shared';
 import type { ReactElement } from 'react';
 import { Pressable, Text, View, type RefreshControlProps } from 'react-native';
-import { Chip, Surface, spacing, typography, useTheme } from '../../ui';
+import { Chip, Separator, spacing, typography, useTheme } from '../../ui';
+import { Icon } from '../../ui/Icon';
 import { VirtualSections } from '../../ui/sections';
 import {
   describeCardDate,
@@ -31,61 +32,67 @@ function TaskRow({
   open: (task: TaskCardSummary) => void;
 }) {
   const c = useTheme();
-  const group = task.group;
-  const color = groupColor(group, c);
+  const color = groupColor(task.group, c);
+  const due = task.dueDate
+    ? describeCardDate(task.dueDate, preferences)
+    : null;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Open ${task.title}, ${task.workspaceName}, ${task.boardName}, ${groupLabels[group]}`}
+      accessibilityLabel={`Open ${task.title}, ${task.workspaceName}, ${task.boardName}, ${groupLabels[task.group]}`}
       accessibilityState={{ disabled, busy: opening === task.id }}
       disabled={disabled}
       onPress={() => open(task)}
-      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingVertical: spacing.md,
+        opacity: pressed ? 0.7 : 1,
+      })}
     >
-      <View>
-        <Surface variant="flat">
-          <Text style={[typography.strong, { color: c.text }]}>
-            {task.title}
-          </Text>
-          <Text style={[typography.supporting, { color: c.textSecondary }]}>
-            {task.workspaceName} · {task.boardName}
-          </Text>
-          {!!task.labels.length && (
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: spacing.xs,
-              }}
-            >
-              {task.labels.map((label) => (
-                <Chip
-                  key={label.id}
-                  label={label.name}
-                  compact
-                  colors={{
-                    foreground: c.text,
-                    background: c.surfaceSoft,
-                    border: label.color,
-                  }}
-                />
-              ))}
-            </View>
-          )}
-          <Text
-            accessibilityLabel={
-              task.dueDate
-                ? 'Due ' + describeCardDate(task.dueDate, preferences).absolute
-                : 'No due date'
-            }
-            style={[typography.supporting, { color }]}
+      <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
+        <Text
+          numberOfLines={2}
+          style={[typography.strong, { color: c.text }]}
+        >
+          {task.title}
+        </Text>
+        <Text
+          numberOfLines={1}
+          style={[typography.caption, { color: c.textSecondary }]}
+        >
+          {task.workspaceName} · {task.boardName}
+        </Text>
+        {!!task.labels.length && (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: spacing.xs,
+            }}
           >
-            {task.dueDate
-              ? 'Due ' + describeCardDate(task.dueDate, preferences).short
-              : 'No due date'}
-          </Text>
-        </Surface>
+            {task.labels.map((label) => (
+              <Chip
+                key={label.id}
+                label={label.name}
+                compact
+                colors={{
+                  foreground: c.text,
+                  background: c.surfaceSoft,
+                  border: label.color,
+                }}
+              />
+            ))}
+          </View>
+        )}
       </View>
+      <Text
+        accessibilityLabel={due ? 'Due ' + due.absolute : 'No due date'}
+        style={[typography.caption, { color, flexShrink: 0 }]}
+      >
+        {due ? due.short : '—'}
+      </Text>
     </Pressable>
   );
 }
@@ -95,13 +102,51 @@ function groupColor(group: TaskGroup, c: ReturnType<typeof useTheme>) {
     ? c.danger
     : group === TaskGroup.NEXT_7_DAYS
       ? c.warning
-      : c.primary;
+      : c.textSecondary;
 }
 
-/**
- * Server-grouped rows in a virtualized list (P01). Group order and per-group
- * loaded counts are unchanged; only rows near the viewport stay mounted.
- */
+function CollapsibleHeader({
+  group,
+  count,
+  expanded,
+  onToggle,
+}: {
+  group: TaskGroup;
+  count: number;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const c = useTheme();
+  const color = groupColor(group, c);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${groupLabels[group]}, ${count} loaded`}
+      accessibilityState={{ expanded }}
+      onPress={onToggle}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        paddingVertical: spacing.sm,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Icon
+        name={expanded ? 'chevron-down' : 'chevron-right'}
+        size={16}
+        color={color}
+      />
+      <Text style={[typography.section, { color, flex: 1 }]}>
+        {groupLabels[group]}
+      </Text>
+      <Text style={[typography.caption, typography.numeric, { color: c.textMuted }]}>
+        {count}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function TaskSections({
   rows,
   preferences,
@@ -111,6 +156,8 @@ export function TaskSections({
   header,
   footer,
   refreshControl,
+  collapsed,
+  onToggleGroup,
 }: {
   rows: readonly TaskCardSummary[];
   preferences: DatePreferences;
@@ -120,26 +167,28 @@ export function TaskSections({
   header: ReactElement;
   footer: ReactElement;
   refreshControl?: ReactElement<RefreshControlProps>;
+  collapsed: Readonly<Record<string, boolean>>;
+  onToggleGroup: (group: string) => void;
 }) {
-  const c = useTheme();
   const sections = taskGroups.flatMap((group) => {
     const tasks = rows.filter((task) => task.group === group);
-    return tasks.length
-      ? [
-          {
-            key: group,
-            data: tasks,
-            header: (
-              <Text
-                accessibilityRole="header"
-                style={[typography.strong, { color: groupColor(group, c) }]}
-              >
-                {groupLabels[group]} · {tasks.length} loaded
-              </Text>
-            ),
-          },
-        ]
-      : [];
+    if (!tasks.length) return [];
+    const expanded = !collapsed[group];
+    return [
+      {
+        key: group,
+        data: expanded ? tasks : [],
+        header: (
+          <CollapsibleHeader
+            group={group}
+            count={tasks.length}
+            expanded={expanded}
+            onToggle={() => onToggleGroup(group)}
+          />
+        ),
+        footer: !expanded ? <Separator /> : undefined,
+      },
+    ];
   });
   return (
     <VirtualSections
@@ -158,7 +207,7 @@ export function TaskSections({
       header={header}
       footer={footer}
       refreshControl={refreshControl}
-      contentContainerStyle={{ padding: spacing.xl }}
+      contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl }}
     />
   );
 }

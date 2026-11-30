@@ -250,13 +250,12 @@ test('My Tasks shows all server counts, ordered groups and canonical guarded Car
       'No due date · 1',
     ])
       expect(screen.getByRole('button', { name })).toBeTruthy();
-    const headers = screen
-      .getAllByRole('header')
-      .map((node) => node.props.children)
-      .flat()
-      .join(' ');
-    expect(headers.indexOf('Overdue')).toBeLessThan(
-      headers.indexOf('Next 7 days'),
+    const groupButtons = screen
+      .getAllByRole('button')
+      .map((node) => node.props.accessibilityLabel ?? '')
+      .filter((label) => label.endsWith('loaded'));
+    expect(groupButtons.findIndex((l) => l.startsWith('Overdue'))).toBeLessThan(
+      groupButtons.findIndex((l) => l.startsWith('Next 7 days')),
     );
     await press(/^Open Task 0,/);
     await waitFor(() =>
@@ -277,18 +276,18 @@ test('explicit pagination loads 101 Cards without duplicate requests and resets 
     Array.from({ length: 101 }, (_, index) => row(index)),
   );
   try {
-    await screen.findByText('20 loaded · 101 matching tasks');
+    await screen.findByText('20 loaded · 101 total');
     for (let page = 2; page <= 6; page++) {
-      await press('Load more tasks');
+      await press('Load more');
       await screen.findByText(
-        `${Math.min(page * 20, 101)} loaded · 101 matching tasks`,
+        `${Math.min(page * 20, 101)} loaded · 101 total`,
       );
     }
     expect(
-      screen.queryByRole('button', { name: 'Load more tasks' }),
+      screen.queryByRole('button', { name: 'Load more' }),
     ).toBeNull();
     // All 101 rows are retained, but only about one page is mounted (P01).
-    expect(screen.getByText('No due date · 101 loaded')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'No due date, 101 loaded' })).toBeTruthy();
     expect(
       screen.getAllByRole('button', { name: /^Open Task / }).length,
     ).toBeLessThanOrEqual(30);
@@ -300,7 +299,7 @@ test('explicit pagination loads 101 Cards without duplicate requests and resets 
     await press('Overdue · 0');
     await screen.findByText('No tasks in this group.');
     await press('All · 101');
-    await screen.findByText('20 loaded · 101 matching tasks');
+    await screen.findByText('20 loaded · 101 total');
     expect(screen.queryByText('Task 100')).toBeNull();
   } finally {
     await env.dispose();
@@ -320,14 +319,14 @@ test('a failed next page keeps earlier tasks and Retry loads that page once', as
   );
   try {
     await screen.findByText('Task 0');
-    await press('Load more tasks');
+    await press('Load more');
     await screen.findByRole('button', { name: 'Retry load more' });
     expect(screen.getByText('Task 0')).toBeTruthy();
     failed = false;
     await press('Retry load more');
     // Row 21 is loaded but virtualized until scrolled near (P01).
-    await screen.findByText('21 loaded · 21 matching tasks');
-    expect(screen.getByText('No due date · 21 loaded')).toBeTruthy();
+    await screen.findByText('21 loaded · 21 total');
+    expect(screen.getByRole('button', { name: 'No due date, 21 loaded' })).toBeTruthy();
     expect(screen.getByText('Task 0')).toBeTruthy();
     await scrollList('my-tasks-scroll');
     await screen.findByText('Task 20');
@@ -465,7 +464,7 @@ test('filter sheet sends Board labels with OR, saved-zone civil dates and server
         dueTo: '2026-03-09T04:00:00.000Z',
       });
     });
-    await press('Filter and sort tasks');
+    await press('Filters (active)');
     await press('All boards');
     expect(
       screen.queryByRole('button', { name: 'Clear selected labels' }),
@@ -529,7 +528,7 @@ test('an empty server result has real zero badges and offline state hides cached
     await screen.findByText('No assigned tasks match these filters.');
     expect(screen.getByRole('button', { name: 'All · 0' })).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: 'Load more tasks' }),
+      screen.queryByRole('button', { name: 'Load more' }),
     ).toBeNull();
   } finally {
     await env.dispose();
@@ -625,7 +624,7 @@ test('a paginated label catalog retains a later-page selection when reopening fi
         .at(-1);
       expect(last.url.searchParams.get('labelIds')).toBe(labels[100].id);
     });
-    await press('Filter and sort tasks');
+    await press('Filters (active)');
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Catalog label 100' }).props
@@ -661,7 +660,7 @@ test('reopening a selected Board hides cached label names until fresh access is 
     await press('Apply filters');
     await screen.findByText('Task 1');
     delayed = true;
-    await press('Filter and sort tasks');
+    await press('Filters (active)');
     expect(screen.queryByRole('button', { name: 'Review' })).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Apply filters' }),
@@ -707,8 +706,8 @@ test('account midnight refreshes server groups once and preserves virtualized pa
     await screen.findByText('Task 1');
     expect(screen.getByRole('button', { name: 'Overdue · 21' })).toBeTruthy();
     expect(taskReads()).toBe(before + 1);
-    await press('Load more tasks');
-    await screen.findByText('21 loaded · 21 matching tasks');
+    await press('Load more');
+    await screen.findByText('21 loaded · 21 total');
     await scrollList('my-tasks-scroll');
     await screen.findByText('Task 21');
     expect(taskReads()).toBe(before + 2);
@@ -724,7 +723,7 @@ test('account midnight refreshes server groups once and preserves virtualized pa
     await waitFor(() => expect(env.data.queryClient.isFetching()).toBe(0));
     await scrollList('my-tasks-scroll');
     await screen.findByText('Task 21');
-    expect(screen.getByText('21 loaded · 21 matching tasks')).toBeTruthy();
+    expect(screen.getByText('21 loaded · 21 total')).toBeTruthy();
     expect(
       screen.getAllByRole('button', { name: /^Open Task / }).length,
     ).toBeLessThanOrEqual(30);
