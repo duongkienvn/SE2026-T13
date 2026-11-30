@@ -14,7 +14,6 @@ import {
   AvatarStack,
   Button,
   Icon,
-  CardPreview,
   DueChip,
   LabelChip,
   ProgressBar,
@@ -23,6 +22,7 @@ import {
   spacing,
   typography,
   useTheme,
+  type IconName,
 } from '../../ui';
 import type {
   KanbanAssignee,
@@ -103,19 +103,30 @@ const Preview = memo(function Preview({
   ]
     .filter(Boolean)
     .join(', ');
+  const actions = onCardActions && !card.isArchived;
+  const meta = (icon: IconName, text: string) => (
+    <View style={styles.meta}>
+      <Icon name={icon} size={sizes.iconSmall} color={c.textMuted} />
+      <Text style={[typography.caption, { color: c.textSecondary }]}>
+        {text}
+      </Text>
+    </View>
+  );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+    <View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         onPress={() => onOpen(card)}
-        style={({ pressed }) => ({
-          flex: 1,
-          opacity: pressed ? 0.72 : 1,
-          minHeight: sizes.touch,
-        })}
+        style={({ pressed }) => [
+          styles.card,
+          {
+            backgroundColor: pressed ? c.pressed : c.surface,
+            borderColor: c.border,
+          },
+        ]}
       >
-        <CardPreview title={card.title} compact>
+        {(knownLabels.length > 0 || !!labelFallback) && (
           <View style={styles.badges}>
             {knownLabels.map((label) => (
               <LabelChip
@@ -124,12 +135,25 @@ const Preview = memo(function Preview({
                 compact
                 colors={{
                   foreground: c.text,
-                  background: c.primaryTint,
+                  background: c.surfaceSoft,
                   border: label.color,
                 }}
               />
             ))}
             {!!labelFallback && <LabelChip label={labelFallback} compact />}
+          </View>
+        )}
+        <Text
+          style={[
+            typography.body,
+            { color: c.text },
+            actions && { paddingRight: sizes.touch - spacing.md },
+          ]}
+        >
+          {card.title}
+        </Text>
+        {(due || !!checklist?.totalItems || !!attachments || !!comments) && (
+          <View style={styles.badges}>
             {due && (
               <DueChip
                 label={`Due ${due}`}
@@ -137,50 +161,48 @@ const Preview = memo(function Preview({
                 tone={overdue ? 'danger' : 'info'}
               />
             )}
-          </View>
-          {!!checklist?.totalItems && (
-            <View style={{ gap: spacing.xs }}>
+            {!!checklist?.totalItems &&
+              meta(
+                'check',
+                `${checklist.checkedItems}/${checklist.totalItems}`,
+              )}
+            {!!attachments && meta('document', attachments)}
+            {!!comments && (
               <Text style={[typography.caption, { color: c.textSecondary }]}>
-                {checked}
+                {comments}
               </Text>
-              <ProgressBar
-                label={checked}
-                value={(100 * checklist.checkedItems) / checklist.totalItems}
-              />
-            </View>
-          )}
-          {!!(attachments || comments || card.assignees.length) && (
-            <View style={styles.badges}>
-              {people.length > 0 && (
-                <AvatarStack size={24} people={people.slice(0, 3)} />
-              )}
-              {card.assignees.length > Math.min(people.length, 3) && (
-                <Text style={[typography.caption, { color: c.textSecondary }]}>
-                  {card.assignees.length} assigned
-                </Text>
-              )}
-              {!!attachments && (
-                <Text style={[typography.caption, { color: c.textSecondary }]}>
-                  {attachments}
-                </Text>
-              )}
-              {!!comments && (
-                <Text style={[typography.caption, { color: c.textSecondary }]}>
-                  {comments}
-                </Text>
-              )}
-            </View>
-          )}
-        </CardPreview>
+            )}
+          </View>
+        )}
+        {!!checklist?.totalItems && (
+          <ProgressBar
+            label={checked}
+            value={(100 * checklist.checkedItems) / checklist.totalItems}
+          />
+        )}
+        {card.assignees.length > 0 && (
+          <View style={styles.people}>
+            {people.length > 0 && (
+              <AvatarStack size={24} people={people.slice(0, 3)} />
+            )}
+            {card.assignees.length > Math.min(people.length, 3) && (
+              <Text style={[typography.caption, { color: c.textSecondary }]}>
+                {card.assignees.length} assigned
+              </Text>
+            )}
+          </View>
+        )}
       </Pressable>
-      {onCardActions && !card.isArchived && (
-        <Button
-          variant="icon"
-          label={`Card actions for ${card.title}`}
-          disabled={cardActionsDisabled}
-          onPress={() => onCardActions(card)}
-          icon={<Icon name="more" />}
-        />
+      {actions && (
+        <View style={styles.cardActions}>
+          <Button
+            variant="icon"
+            label={`Card actions for ${card.title}`}
+            disabled={cardActionsDisabled}
+            onPress={() => onCardActions(card)}
+            icon={<Icon name="more" size={sizes.iconSmall} />}
+          />
+        </View>
       )}
     </View>
   );
@@ -250,7 +272,6 @@ export function useScrollRestore<T>(
 
 const ColumnPanel = memo(function ColumnPanel({
   column,
-  index,
   width,
   cards,
   complete,
@@ -270,7 +291,6 @@ const ColumnPanel = memo(function ColumnPanel({
   cardActionsDisabled,
 }: {
   column: KanbanColumn;
-  index: number;
   width: number;
   cards: readonly KanbanCard[];
   complete: boolean;
@@ -307,8 +327,7 @@ const ColumnPanel = memo(function ColumnPanel({
         styles.panel,
         {
           width,
-          backgroundColor: index % 2 ? c.primaryTint : c.surfaceSoft,
-          borderColor: c.border,
+          backgroundColor: c.surfaceSoft,
         },
       ]}
     >
@@ -317,13 +336,17 @@ const ColumnPanel = memo(function ColumnPanel({
           accessibilityRole="header"
           accessibilityLabel={column.name}
           numberOfLines={2}
-          style={[typography.strong, { color: c.text, flex: 1 }]}
+          style={[typography.section, { color: c.text, flex: 1 }]}
         >
           {column.name}
         </Text>
         {ready && (
           <Text
-            style={[typography.caption, { color: c.textSecondary }]}
+            style={[
+              typography.caption,
+              styles.count,
+              { color: c.textSecondary, backgroundColor: c.background },
+            ]}
             accessibilityLabel={`${cards.length} cards${complete ? '' : ' loaded'}`}
           >
             {complete ? cards.length : `${cards.length} loaded`}
@@ -340,12 +363,21 @@ const ColumnPanel = memo(function ColumnPanel({
         )}
       </View>
       {onAddCard && (
-        <Button
-          label="Add card"
-          variant="link"
-          disabled={cardActionsDisabled}
-          onPress={() => onAddCard(column)}
-        />
+        <View style={styles.addCard}>
+          <Button
+            label="Add card"
+            variant="link"
+            icon={
+              <Icon
+                name="plus"
+                size={sizes.iconSmall}
+                color={c.primaryPressed}
+              />
+            }
+            disabled={cardActionsDisabled}
+            onPress={() => onAddCard(column)}
+          />
+        </View>
       )}
       <FlatList
         ref={position.list}
@@ -560,10 +592,9 @@ export function BoardKanban({
       onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
         if (position.restored()) saveOffset(event.nativeEvent.contentOffset.x);
       }}
-      renderItem={({ item, index }) => (
+      renderItem={({ item }) => (
         <ColumnPanel
           column={item}
-          index={index}
           width={panelWidth}
           cards={groups.get(item.id) ?? emptyCards}
           complete={cardsComplete}
@@ -593,14 +624,33 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
     alignItems: 'stretch',
   },
-  panel: { borderRadius: radius.card, borderWidth: 1, overflow: 'hidden' },
+  panel: { borderRadius: radius.card, overflow: 'hidden' },
   columnHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.xs,
+    minHeight: sizes.touch,
   },
+  count: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+  addCard: { alignItems: 'flex-start', paddingHorizontal: spacing.xs },
   cards: { paddingHorizontal: spacing.sm, paddingBottom: spacing.md },
+  card: {
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    gap: spacing.sm,
+    minHeight: sizes.touch,
+  },
+  cardActions: { position: 'absolute', top: 0, right: 0 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  people: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   badges: {
     flexDirection: 'row',
     flexWrap: 'wrap',
