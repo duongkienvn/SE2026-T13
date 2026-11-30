@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import type { SessionIdentity } from '../../infrastructure/api/session-client';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
 import { queryKeys } from '../../infrastructure/query/keys';
@@ -9,16 +9,7 @@ import {
   nextPage,
 } from '../../infrastructure/query/pagination';
 import type { ResourceId } from '../../navigation/routes';
-import {
-  Button,
-  Chip,
-  ErrorState,
-  ListRow,
-  Surface,
-  spacing,
-  typography,
-  useTheme,
-} from '../../ui';
+import { Button, Chip, ErrorState, ListRow, spacing } from '../../ui';
 import { BoardArtwork } from '../home/BoardArtwork';
 import type { WorkspaceSummary } from '../workspaces/decoder';
 import {
@@ -31,6 +22,7 @@ import { createBoardApi } from './api';
 import { BoardStar } from './BoardStar';
 import { BoardEditor } from './BoardEditor';
 import { BoardRowActions } from './BoardRowActions';
+import { BoardGroup, BoardNote, BoardSectionHeading } from './BoardGroup';
 
 export function SharedBoards({
   identity,
@@ -46,7 +38,6 @@ export function SharedBoards({
   onBoard: (id: ResourceId) => void;
 }) {
   const data = useMobileData();
-  const c = useTheme();
   const online = useWorkspaceOnline();
   const [status, setStatus] = useState<'active' | 'archived'>('active');
   const [editing, setEditing] = useState<ResourceId | null>(null);
@@ -107,21 +98,18 @@ export function SharedBoards({
       data.resources.readable(queryKeys.board(identity, board.id)),
   );
   return (
-    <View style={{ gap: spacing.md }}>
-      <Text
-        accessibilityRole="header"
-        style={[typography.section, { color: c.text }]}
-      >
-        Shared with me
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+    <View style={{ gap: spacing.sm }}>
+      <BoardSectionHeading title="Shared with me" icon="link" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
         <Chip
-          label="Active shared boards"
+          label="Active"
+          accessibilityLabel="Active shared boards"
           selected={status === 'active'}
           onPress={() => setStatus('active')}
         />
         <Chip
-          label="Archived shared boards"
+          label="Archived"
+          accessibilityLabel="Archived shared boards"
           selected={status === 'archived'}
           onPress={() => setStatus('archived')}
         />
@@ -135,18 +123,27 @@ export function SharedBoards({
         />
       )}
       {verified && boards.length === 0 && (
-        <Text style={[typography.body, { color: c.textSecondary }]}>
-          {query.hasNextPage
-            ? 'No shared boards in the loaded results.'
-            : 'No shared boards.'}
-        </Text>
+        <BoardNote
+          text={
+            query.hasNextPage
+              ? 'No shared boards in the loaded results.'
+              : 'No shared boards.'
+          }
+        />
       )}
-      {boards.map((board) => (
-        <Surface key={board.id}>
+      <BoardGroup>
+        {boards.map((board) => (
           <ListRow
+            key={board.id}
             title={board.name}
             subtitle={board.isArchived ? 'Archived · Read only' : undefined}
-            leading={<BoardArtwork preset={board.backgroundPreset} />}
+            leading={
+              <BoardArtwork
+                preset={board.backgroundPreset}
+                width={36}
+                height={36}
+              />
+            }
             accessibilityLabel={`Open shared board ${board.name}`}
             disabled={!active || !online}
             onPress={() => {
@@ -182,8 +179,8 @@ export function SharedBoards({
               </View>
             }
           />
-        </Surface>
-      ))}
+        ))}
+      </BoardGroup>
       {editing && (
         <BoardEditor
           identity={identity}
