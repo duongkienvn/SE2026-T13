@@ -2068,6 +2068,34 @@ test('deep Workspace screen verifies detail before fetching overview and denies 
   }
 });
 
+test('MOB-47: Workspace overview groups management navigation rows under one heading', async () => {
+  mockPath = '/workspaces/' + b.id;
+  const env = await setup({ view: 'overview' });
+  try {
+    expect(await screen.findByRole('header', { name: 'Manage' })).toBeTruthy();
+    for (const name of [
+      'Members',
+      'Guests',
+      'Permissions',
+      'Workspace activity',
+    ]) {
+      const row = screen.getByRole('button', { name });
+      // A left-aligned navigation row, not a centered full-width button.
+      expect(within(row).getByText(name)).not.toHaveStyle({
+        textAlign: 'center',
+      });
+    }
+    expect(screen.getByRole('header', { name: 'Recent boards' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Members' }));
+    expect(mockNavigate).toHaveBeenLastCalledWith(
+      `/workspaces/${b.id}/members`,
+    );
+  } finally {
+    await env.dispose();
+    mockPath = '/boards';
+  }
+});
+
 test('Workspace overview announces archived recent boards as read only', async () => {
   mockPath = '/workspaces/' + b.id;
   const env = await setup({

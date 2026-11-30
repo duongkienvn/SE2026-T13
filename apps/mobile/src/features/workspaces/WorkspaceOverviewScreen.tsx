@@ -2,7 +2,7 @@ import { useIsFocused, usePathname, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { WorkspaceType } from '@kanban/shared';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSessionSnapshot } from '../../infrastructure/auth/SessionProvider';
 import type { SessionIdentity } from '../../infrastructure/api/session-client';
@@ -20,12 +20,15 @@ import {
   TextField,
   ErrorState,
   LoadingState,
+  Icon,
   ListRow,
-  Surface,
+  density,
   radius,
+  sizes,
   spacing,
   typography,
   useTheme,
+  type IconName,
 } from '../../ui';
 import { workspaceId } from './decoder';
 import {
@@ -51,6 +54,30 @@ import { ApiError } from '../../infrastructure/api/errors';
 import { workspaceSectionLabels } from './membership/WorkspaceCollaborationScreen';
 import { leaveWorkspace } from './membership/mutations';
 import { workspaceSections } from '../../navigation/routes';
+import {
+  BoardGroup,
+  BoardNote,
+  BoardSectionHeading,
+} from '../boards/BoardGroup';
+
+const sectionIcons: Record<(typeof workspaceSections)[number], IconName> = {
+  members: 'account',
+  guests: 'link',
+  policies: 'lock',
+  invitations: 'mail',
+};
+
+function RowIcon({ name }: { name: IconName }) {
+  const c = useTheme();
+  return <Icon name={name} size={sizes.icon} color={c.textMuted} />;
+}
+
+function RowChevron() {
+  const c = useTheme();
+  return (
+    <Icon name="chevron-right" size={sizes.iconSmall} color={c.textMuted} />
+  );
+}
 
 export function WorkspaceOverviewScreen() {
   const pathname = usePathname();
@@ -322,111 +349,114 @@ function VerifiedOverview({
         style={{ flex: 1, backgroundColor: c.background }}
         edges={['left', 'right', 'bottom']}
       >
-        <ScrollView
-          contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
-        >
-          <View style={{ gap: spacing.xs }}>
+        <ScrollView contentContainerStyle={styles.scroll}>
+          <View style={styles.identity}>
             {workspace.icon ? (
-              <View
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: radius.control,
-                  backgroundColor: c.surfaceSoft,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
+              <View style={[styles.glyph, { backgroundColor: c.surfaceSoft }]}>
                 <WorkspaceGlyph icon={workspace.icon} />
               </View>
             ) : (
               <WorkspaceIcon type={workspace.type} />
             )}
-            <Text
-              accessibilityRole="header"
-              style={[typography.display, { color: c.text }]}
-            >
-              {workspace.name}
-            </Text>
-            <Text style={[typography.body, { color: c.textSecondary }]}>
-              {workspaceMetadata(workspace, overview.data?.memberCount)}
-            </Text>
+            <View style={styles.identityText}>
+              <Text
+                accessibilityRole="header"
+                style={[typography.title, { color: c.text }]}
+              >
+                {workspace.name}
+              </Text>
+              <Text style={[typography.caption, { color: c.textSecondary }]}>
+                {workspaceMetadata(workspace, overview.data?.memberCount)}
+              </Text>
+            </View>
           </View>
           {workspace.description ? (
             <Text style={[typography.body, { color: c.text }]}>
               {workspace.description}
             </Text>
           ) : null}
-          {workspace.canManage && (
-            <Button
-              label="Edit workspace"
-              variant="secondary"
-              disabled={!active || !online}
-              onPress={() => setEditing(true)}
-            />
-          )}
-          {workspaceSections
-            .filter((section) => section !== 'invitations')
-            .map((section) => (
-              <Button
-                key={section}
-                label={workspaceSectionLabels[section]}
-                variant="secondary"
+          <View style={{ gap: spacing.xs }}>
+            <BoardSectionHeading title="Manage" icon="settings" />
+            <BoardGroup>
+              {workspace.canManage && (
+                <ListRow
+                  title="Edit workspace"
+                  accessibilityLabel="Edit workspace"
+                  leading={<RowIcon name="settings" />}
+                  trailing={<RowChevron />}
+                  disabled={!active || !online}
+                  onPress={() => setEditing(true)}
+                />
+              )}
+              {workspaceSections
+                .filter((section) => section !== 'invitations')
+                .map((section) => (
+                  <ListRow
+                    key={section}
+                    title={workspaceSectionLabels[section]}
+                    accessibilityLabel={workspaceSectionLabels[section]}
+                    leading={<RowIcon name={sectionIcons[section]} />}
+                    trailing={<RowChevron />}
+                    disabled={!active || !online || detail.isFetching}
+                    onPress={() =>
+                      router.push(
+                        destinationPath({
+                          kind: 'workspaceSection',
+                          workspaceId: id,
+                          section,
+                        }),
+                      )
+                    }
+                  />
+                ))}
+              <ListRow
+                title="Workspace activity"
+                accessibilityLabel="Workspace activity"
+                leading={<RowIcon name="clock" />}
+                trailing={<RowChevron />}
                 disabled={!active || !online || detail.isFetching}
                 onPress={() =>
                   router.push(
                     destinationPath({
-                      kind: 'workspaceSection',
+                      kind: 'workspaceActivity',
                       workspaceId: id,
-                      section,
                     }),
                   )
                 }
               />
-            ))}
-          <Button
-            label="Workspace activity"
-            variant="secondary"
-            disabled={!active || !online || detail.isFetching}
-            onPress={() =>
-              router.push(
-                destinationPath({ kind: 'workspaceActivity', workspaceId: id }),
-              )
-            }
-          />
+            </BoardGroup>
+          </View>
           {overview.data && (
-            <Surface>
-              <Text style={[typography.strong, { color: c.text }]}>
-                {overview.data.visibleBoardCount} visible boards
-              </Text>
-              <Text style={[typography.supporting, { color: c.textSecondary }]}>
-                {overview.data.activeBoardCount} active ·{' '}
-                {overview.data.archivedBoardCount} archived
-              </Text>
-            </Surface>
-          )}
-          {overview.data && (
-            <View style={{ gap: spacing.md }}>
-              <Text
-                accessibilityRole="header"
-                style={[typography.section, { color: c.text }]}
-              >
-                Recent boards
-              </Text>
-              {overview.data.recentBoards.length === 0 ? (
-                <Text style={[typography.body, { color: c.textSecondary }]}>
-                  No recent boards
+            <View style={{ gap: spacing.xs }}>
+              <BoardSectionHeading title="Recent boards" icon="boards" />
+              <View style={styles.summary}>
+                <Text style={[typography.strong, { color: c.text }]}>
+                  {overview.data.visibleBoardCount} visible boards
                 </Text>
+                <Text style={[typography.caption, { color: c.textSecondary }]}>
+                  {overview.data.activeBoardCount} active ·{' '}
+                  {overview.data.archivedBoardCount} archived
+                </Text>
+              </View>
+              {overview.data.recentBoards.length === 0 ? (
+                <BoardNote text="No recent boards" />
               ) : (
-                overview.data.recentBoards.map((board) => (
-                  <Surface key={board.id}>
+                <BoardGroup>
+                  {overview.data.recentBoards.map((board) => (
                     <ListRow
+                      key={board.id}
                       title={board.name}
                       subtitle={
                         board.isArchived ? 'Archived · Read only' : undefined
                       }
                       accessibilityLabel={`Open board ${board.name}${board.isArchived ? ', archived, read only' : ''}`}
-                      leading={<BoardArtwork preset={board.backgroundPreset} />}
+                      leading={
+                        <BoardArtwork
+                          preset={board.backgroundPreset}
+                          width={36}
+                          height={36}
+                        />
+                      }
                       disabled={!active || !online}
                       onPress={() => {
                         if (
@@ -445,8 +475,8 @@ function VerifiedOverview({
                           );
                       }}
                     />
-                  </Surface>
-                ))
+                  ))}
+                </BoardGroup>
               )}
             </View>
           )}
@@ -484,6 +514,7 @@ function VerifiedOverview({
               Offline. Some workspace details may be out of date.
             </Text>
           )}
+          {team && <BoardSectionHeading title="Membership and lifecycle" />}
           {team && (
             <Button
               label="Leave workspace"
@@ -500,7 +531,7 @@ function VerifiedOverview({
             overview.isSuccess &&
             !overview.isFetching &&
             overview.data.visibleBoardCount > 0 && (
-              <Text style={[typography.body, { color: c.textSecondary }]}>
+              <Text style={[typography.supporting, { color: c.textSecondary }]}>
                 This workspace must have no boards before it can be deleted,
                 including archived boards.
               </Text>
@@ -662,3 +693,25 @@ function VerifiedOverview({
     </ResourceBoundary>
   );
 }
+
+const styles = StyleSheet.create({
+  scroll: {
+    width: '100%',
+    maxWidth: sizes.contentMax,
+    alignSelf: 'center',
+    paddingHorizontal: density.gutter,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xxl,
+    gap: spacing.lg,
+  },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  identityText: { flex: 1, minWidth: 0, gap: 2 },
+  glyph: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summary: { gap: 2 },
+});
