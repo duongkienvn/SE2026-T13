@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react-native';
 import { onlineManager } from '@tanstack/react-query';
 import SettingsRoute from '../src/app/(private)/boards/[boardId]/settings';
@@ -439,6 +440,35 @@ test('a transient visibility failure keeps the sheet and the choice', async () =
       screen.getByRole('radio', { name: 'Workspace' }).props.accessibilityState
         .checked,
     ).toBe(true);
+  } finally {
+    await env.dispose();
+  }
+});
+
+test('MOB-47: settings group navigation rows and keep destructive actions explicit', async () => {
+  const env = await setup();
+  try {
+    for (const name of [
+      'Board members',
+      'Board activity',
+      'Edit details and background',
+      'Change visibility',
+      'Move to another workspace',
+    ]) {
+      const row = await button(name);
+      // Left-aligned rows, not centered full-width buttons.
+      expect(within(row).getByText(name)).not.toHaveStyle({
+        textAlign: 'center',
+      });
+    }
+    // Irreversible lifecycle actions stay visibly distinct buttons.
+    const archive = await button('Archive board');
+    expect(within(archive).getByText('Archive board')).toHaveStyle({
+      textAlign: 'center',
+    });
+    await fireEvent.press(await button('Move to another workspace'));
+    await screen.findByText(/The board link stays the same/);
+    expect(screen.queryByText(/•/)).toBeNull();
   } finally {
     await env.dispose();
   }
