@@ -70,7 +70,14 @@ function Regional({ identity }: { identity: SessionIdentity }) {
   const heading = (text: string) => (
     <Text
       accessibilityRole="header"
-      style={[typography.section, { color: c.text }]}
+      style={[
+        typography.caption,
+        {
+          color: c.textSecondary,
+          textTransform: 'uppercase' as const,
+          letterSpacing: 0.5,
+        },
+      ]}
     >
       {text}
     </Text>

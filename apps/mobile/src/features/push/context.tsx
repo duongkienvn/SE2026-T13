@@ -55,7 +55,7 @@ export function PushControls({ controller }: { controller: PushController }) {
   return (
     <Surface>
       <SectionHeader title="Push notifications" />
-      <Text style={[typography.body, { color: c.textSecondary }]}>
+      <Text style={[typography.caption, { color: c.textSecondary }]}>
         Push changes save immediately for your account. Messages shown outside
         the app contain no task or account details.
       </Text>
@@ -71,7 +71,7 @@ export function PushControls({ controller }: { controller: PushController }) {
       <View style={{ gap: spacing.sm }}>
         <Text
           accessibilityLiveRegion="polite"
-          style={[typography.body, { color: c.text }]}
+          style={[typography.caption, { color: c.textSecondary }]}
         >
           {status}
         </Text>
@@ -83,7 +83,7 @@ export function PushControls({ controller }: { controller: PushController }) {
         {!!state.error && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {state.error}
           </Text>

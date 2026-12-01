@@ -39,7 +39,7 @@ export function StatusText({ children }: { children: string }) {
   return (
     <Text
       accessibilityLiveRegion="polite"
-      style={[typography.body, { color: c.textSecondary }]}
+      style={[typography.caption, { color: c.textSecondary }]}
     >
       {children}
     </Text>
@@ -68,8 +68,8 @@ function SecurityContent({
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 640,
           alignSelf: 'center',
@@ -82,7 +82,7 @@ function SecurityContent({
           />
         }
       >
-        <AppHeader subtitle="Your account" />
+        <AppHeader />
         <ScreenHeader
           title="Security"
           leading={

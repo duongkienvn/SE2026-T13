@@ -42,8 +42,8 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
       <ScrollView
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 720,
           alignSelf: 'center',
@@ -58,7 +58,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
       >
         <ScreenHeader
           title="Notification preferences"
-          subtitle="Choose which updates you want to receive."
+          subtitle="Choose which updates you receive."
           leading={
             <Button
               label="Back"
@@ -73,7 +73,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
         {mutation.pending === 'save' && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             Saving preferences… Please wait before leaving.
           </Text>
@@ -81,7 +81,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
         {!editor.online && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             You’re offline. Your draft is kept; reconnect to load or save
             preferences.
@@ -89,7 +89,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
         )}
         {!preferences && !query.isError && (
           <View accessibilityLiveRegion="polite" style={{ gap: spacing.sm }}>
-            <Text style={[typography.body, { color: c.textSecondary }]}>
+            <Text style={[typography.caption, { color: c.textSecondary }]}>
               Loading notification preferences…
             </Text>
             <Skeleton height={100} />
@@ -100,7 +100,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
           <View style={{ gap: spacing.sm }}>
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.text }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               {form
                 ? 'Couldn’t refresh preferences. Saved data may be stale; your draft is kept. '
@@ -118,7 +118,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
         {!!mutation.error && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {preferencesError(mutation.error, true)}
           </Text>
@@ -127,7 +127,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
           <View style={{ gap: spacing.sm }}>
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.text }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Save wasn’t confirmed. This server cannot confirm when that save
               has finished. Further saves are blocked to protect your choices.
@@ -146,7 +146,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
           <View style={{ gap: spacing.sm }}>
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.text }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Preferences changed — review your choices. Untouched settings now
               reflect the server; your edits are kept.
@@ -168,7 +168,7 @@ function Preferences({ identity }: { identity: SessionIdentity }) {
         {!!editor.notice && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {editor.notice}
           </Text>

@@ -23,7 +23,10 @@ export function AuthText({
   return (
     <Text
       accessibilityLiveRegion="polite"
-      style={[typography.body, { color: error ? c.danger : c.textSecondary }]}
+      style={[
+        typography.caption,
+        { color: error ? c.danger : c.textSecondary },
+      ]}
     >
       {children}
     </Text>
@@ -52,11 +55,7 @@ export function AuthIcon({
 }: {
   kind: 'mail' | 'lock' | 'person' | 'check';
 }) {
-  return (
-    <View style={{ marginRight: spacing.sm }}>
-      <Icon name={kind === 'person' ? 'account' : kind} size={24} />
-    </View>
-  );
+  return <Icon name={kind === 'person' ? 'account' : kind} size={20} />;
 }
 
 export function AuthFrame({
@@ -91,51 +90,43 @@ export function AuthFrame({
           <View style={styles.content}>
             {back && (
               <View style={{ alignSelf: 'flex-start' }}>
-                <AuthLink label="Back to sign in" onPress={back} />
+                <Button variant="link" label="Back" onPress={back} />
               </View>
             )}
-            <View
-              style={[
-                styles.brand,
-                { marginTop: back ? spacing.sm : spacing.lg },
-              ]}
-            >
+            <View style={styles.brand}>
               <Image
                 source={logo}
                 accessibilityLabel="Kanvexa logo"
                 resizeMode="contain"
-                style={{ width: 40, height: 40 }}
+                style={{ width: 32, height: 32 }}
               />
-              <Text style={[typography.display, { color: c.text }]}>
-                Kanvexa
-              </Text>
             </View>
             {illustration && (
               <View
                 accessible={false}
                 style={{
                   alignSelf: 'center',
-                  width: 110,
-                  height: 100,
-                  borderRadius: radius.surface,
+                  width: 64,
+                  height: 64,
+                  borderRadius: radius.card,
                   backgroundColor: c.primaryTint,
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <View style={{ transform: [{ scale: 3 }] }}>
-                  <AuthIcon kind="mail" />
-                </View>
+                <Icon name="mail" size={24} color={c.primary} />
               </View>
             )}
-            <View style={{ gap: spacing.sm, marginBottom: spacing.lg }}>
+            <View style={{ gap: spacing.xs }}>
               <Text
                 accessibilityRole="header"
-                style={[typography.display, { color: c.text }]}
+                style={[typography.title, { color: c.text }]}
               >
                 {title}
               </Text>
-              <AuthText>{subtitle}</AuthText>
+              <Text style={[typography.caption, { color: c.textSecondary }]}>
+                {subtitle}
+              </Text>
             </View>
             {children}
           </View>
@@ -145,18 +136,21 @@ export function AuthFrame({
   );
 }
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, padding: spacing.xxl, paddingBottom: spacing.huge },
+  scroll: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.huge,
+  },
   content: {
     width: '100%',
     maxWidth: 440,
     alignSelf: 'center',
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   brand: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.lg,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
   },
 });

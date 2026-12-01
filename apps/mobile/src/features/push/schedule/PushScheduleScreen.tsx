@@ -46,7 +46,7 @@ function DeliveryStatus() {
     <View style={{ gap: spacing.sm }}>
       <Text
         accessibilityLiveRegion="polite"
-        style={[typography.body, { color: c.textSecondary }]}
+        style={[typography.caption, { color: c.textSecondary }]}
       >
         {!account
           ? 'Push delivery status is unavailable. Saving quiet hours does not enable Push.'
@@ -79,8 +79,8 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
         automaticallyAdjustKeyboardInsets
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 720,
           alignSelf: 'center',
@@ -117,7 +117,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
         {!editor.online && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             You’re offline. Your draft is kept; reconnect to load or save quiet
             hours.
@@ -126,7 +126,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
         {editor.pending && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {mutation.pending === 'save'
               ? 'Saving quiet hours… Please wait before leaving.'
@@ -145,7 +145,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
           <View style={{ gap: spacing.sm }}>
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.text }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               {form ? 'Couldn’t refresh quiet hours. Your draft is kept. ' : ''}
               {scheduleError(query.error)}
@@ -161,7 +161,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
         {!!mutation.error && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {scheduleError(mutation.error, true)}
           </Text>
@@ -170,7 +170,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
           <View style={{ gap: spacing.sm }}>
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.text }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Save wasn’t confirmed. Further saves are blocked to protect your
               choices. Checking values cannot prove the earlier save finished.
@@ -191,7 +191,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
             <Text
               selectable
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.textSecondary }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Quiet hours {editor.observation.enabled ? 'On' : 'Off'} ·{' '}
               {editor.observation.startLocal}–{editor.observation.endLocal} ·{' '}
@@ -207,7 +207,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
           <View style={{ gap: spacing.sm }}>
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.body, { color: c.text }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Quiet hours or account timezone changed. Your edits are kept;
               review the current timezone before saving.
@@ -229,7 +229,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
         {!!editor.notice && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.text }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {editor.notice}
           </Text>
@@ -261,7 +261,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
               </Text>
               <Text
                 selectable
-                style={[typography.body, { color: c.textSecondary }]}
+                style={[typography.caption, { color: c.textSecondary }]}
               >
                 {schedule.timeZone}
               </Text>
@@ -272,7 +272,7 @@ function Schedule({ identity }: { identity: SessionIdentity }) {
               {!validSchedule(schedule) && (
                 <Text
                   accessibilityRole="alert"
-                  style={[typography.body, { color: c.danger }]}
+                  style={[typography.caption, { color: c.danger }]}
                 >
                   Start and end must differ when quiet hours are enabled.
                 </Text>

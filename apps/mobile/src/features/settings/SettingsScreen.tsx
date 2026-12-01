@@ -141,7 +141,7 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
   const status = (text: string) => (
     <Text
       accessibilityLiveRegion="polite"
-      style={[typography.body, { color: c.textSecondary }]}
+      style={[typography.caption, { color: c.textSecondary }]}
     >
       {text}
     </Text>
@@ -154,8 +154,8 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.xl,
+          padding: spacing.lg,
+          gap: spacing.lg,
           width: '100%',
           maxWidth: 640,
           alignSelf: 'center',
@@ -168,8 +168,8 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
           />
         }
       >
-        <AppHeader subtitle="Your account" />
-        <ScreenHeader title="Profile & Settings" />
+        <AppHeader />
+        <ScreenHeader title="Settings" />
         {!online &&
           status(
             'You’re offline. Previously loaded details may be out of date.',
@@ -212,12 +212,17 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
           </Surface>
         )}
         {sections.map((section) => (
-          <View key={section.title} style={{ gap: spacing.sm }}>
+          <View key={section.title} style={{ gap: spacing.xs }}>
             <Text
               accessibilityRole="header"
               style={[
-                typography.section,
-                { color: c.textSecondary, paddingHorizontal: spacing.sm },
+                typography.caption,
+                {
+                  color: c.textSecondary,
+                  paddingHorizontal: spacing.sm,
+                  textTransform: 'uppercase' as const,
+                  letterSpacing: 0.5,
+                },
               ]}
             >
               {section.title}
@@ -233,20 +238,11 @@ function SettingsContent({ identity }: { identity: SessionIdentity }) {
                     disabled={signingOut}
                     onPress={() => router.push(item.path)}
                     leading={
-                      <View
-                        accessibilityElementsHidden
-                        importantForAccessibility="no-hide-descendants"
-                        style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 10,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          backgroundColor: 'transparent',
-                        }}
-                      >
-                        <Icon name={item.icon} />
-                      </View>
+                      <Icon
+                        name={item.icon}
+                        size={20}
+                        color={c.textSecondary}
+                      />
                     }
                     trailing={<Icon name="chevron-right" size={16} />}
                   />

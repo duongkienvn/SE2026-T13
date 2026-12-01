@@ -44,14 +44,21 @@ export function BoardExportSection({
       <View style={{ gap: spacing.sm }}>
         <Text
           accessibilityRole="header"
-          style={[typography.section, { color: c.text }]}
+          style={[
+            typography.caption,
+            {
+              color: c.textSecondary,
+              textTransform: 'uppercase' as const,
+              letterSpacing: 0.5,
+            },
+          ]}
         >
           Export board
         </Text>
         {denied ? (
           <Text
             accessibilityLiveRegion="polite"
-            style={[typography.body, { color: c.danger }]}
+            style={[typography.caption, { color: c.danger }]}
           >
             Board export is unavailable. Only a current board owner can export
             this board.

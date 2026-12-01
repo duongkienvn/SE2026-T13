@@ -42,21 +42,23 @@ function DataPrivacyContent({ identity }: { identity: SessionIdentity }) {
     else setPendingDestination(path);
   }
   const text = (value: string) => (
-    <Text style={[typography.body, { color: c.textSecondary }]}>{value}</Text>
+    <Text style={[typography.caption, { color: c.textSecondary }]}>
+      {value}
+    </Text>
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 640,
           alignSelf: 'center',
         }}
       >
-        <AppHeader subtitle="Your account" />
+        <AppHeader />
         <ScreenHeader
           title="Data & Privacy"
           leading={
@@ -73,7 +75,14 @@ function DataPrivacyContent({ identity }: { identity: SessionIdentity }) {
         <Surface>
           <Text
             accessibilityRole="header"
-            style={[typography.section, { color: c.text }]}
+            style={[
+              typography.caption,
+              {
+                color: c.textSecondary,
+                textTransform: 'uppercase' as const,
+                letterSpacing: 0.5,
+              },
+            ]}
           >
             Your privacy
           </Text>
@@ -90,7 +99,14 @@ function DataPrivacyContent({ identity }: { identity: SessionIdentity }) {
         <Surface>
           <Text
             accessibilityRole="header"
-            style={[typography.section, { color: c.text }]}
+            style={[
+              typography.caption,
+              {
+                color: c.textSecondary,
+                textTransform: 'uppercase' as const,
+                letterSpacing: 0.5,
+              },
+            ]}
           >
             Your email address
           </Text>
@@ -107,7 +123,14 @@ function DataPrivacyContent({ identity }: { identity: SessionIdentity }) {
         <Surface>
           <Text
             accessibilityRole="header"
-            style={[typography.section, { color: c.text }]}
+            style={[
+              typography.caption,
+              {
+                color: c.textSecondary,
+                textTransform: 'uppercase' as const,
+                letterSpacing: 0.5,
+              },
+            ]}
           >
             Export my data
           </Text>
@@ -129,7 +152,14 @@ function DataPrivacyContent({ identity }: { identity: SessionIdentity }) {
         <Surface>
           <Text
             accessibilityRole="header"
-            style={[typography.section, { color: c.danger }]}
+            style={[
+              typography.caption,
+              {
+                color: c.danger,
+                textTransform: 'uppercase' as const,
+                letterSpacing: 0.5,
+              },
+            ]}
           >
             Delete account
           </Text>

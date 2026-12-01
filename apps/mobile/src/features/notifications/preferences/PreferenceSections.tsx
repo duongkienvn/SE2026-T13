@@ -69,7 +69,7 @@ function PreferenceIcon({ name }: { name: keyof typeof rows }) {
           style={{ width: 22, height: 22, tintColor: c.primary }}
         />
       ) : (
-        <Text style={[typography.section, { color: c.primary }]}>
+        <Text style={[typography.strong, { color: c.primary }]}>
           {row.glyph}
         </Text>
       )}
@@ -92,7 +92,7 @@ export function PreferenceSections({
     <>
       <Surface>
         <SectionHeader title="In-app notifications" />
-        <Text style={[typography.body, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           Choose future updates in your Kanvexa Inbox. Existing notifications
           and read counts stay unchanged.
         </Text>
@@ -111,7 +111,7 @@ export function PreferenceSections({
       </Surface>
       <Surface>
         <SectionHeader title="Email notifications" />
-        <Text style={[typography.body, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           {emailEnabled
             ? 'Optional task emails. Delivery is best-effort when the server dispatcher is enabled.'
             : 'Task email delivery is not enabled for this Kanvexa environment'}
