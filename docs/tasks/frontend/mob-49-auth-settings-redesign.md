@@ -10,20 +10,20 @@ No new dependency, router migration, API/backend/schema change, production mutat
 
 ## Design changes applied
 
-| Pattern | Before | After |
-|---|---|---|
-| Status/helper text | `typography.body` | `typography.caption` |
-| Section headers | `typography.section` | `typography.caption` uppercase, 0.5 letterSpacing |
-| Scroll padding | `spacing.xl` | `spacing.lg` |
-| Content gap | `spacing.lg` | `spacing.md` |
-| AppHeader subtitle | `"Your account"` | removed |
-| Auth form field icons | `leading={<AuthIcon ...>}` | removed (cleaner fields) |
-| Auth frame logo | 40 px with wordmark row | 32 px centered alone |
-| Auth frame title | `typography.display` | `typography.title` |
-| Auth frame subtitle | `<AuthText>` | `<Text style={typography.caption}>` |
-| Auth Back button | `<AuthLink>` | `<Button variant="link">` |
-| Icon wrappers | 36 px border-radius container | Direct `<Icon>` component |
-| Settings section gap | `spacing.sm` | `spacing.xs` |
+| Pattern               | Before                        | After                                             |
+| --------------------- | ----------------------------- | ------------------------------------------------- |
+| Status/helper text    | `typography.body`             | `typography.caption`                              |
+| Section headers       | `typography.section`          | `typography.caption` uppercase, 0.5 letterSpacing |
+| Scroll padding        | `spacing.xl`                  | `spacing.lg`                                      |
+| Content gap           | `spacing.lg`                  | `spacing.md`                                      |
+| AppHeader subtitle    | `"Your account"`              | removed                                           |
+| Auth form field icons | `leading={<AuthIcon ...>}`    | removed (cleaner fields)                          |
+| Auth frame logo       | 40 px with wordmark row       | 32 px centered alone                              |
+| Auth frame title      | `typography.display`          | `typography.title`                                |
+| Auth frame subtitle   | `<AuthText>`                  | `<Text style={typography.caption}>`               |
+| Auth Back button      | `<AuthLink>`                  | `<Button variant="link">`                         |
+| Icon wrappers         | 36 px border-radius container | Direct `<Icon>` component                         |
+| Settings section gap  | `spacing.sm`                  | `spacing.xs`                                      |
 
 ## Files changed
 
@@ -40,12 +40,12 @@ No new dependency, router migration, API/backend/schema change, production mutat
 
 ## Verification
 
-| Gate | Result |
-|---|---|
-| TypeScript (`tsc --noEmit`) | Clean (3 pre-existing test-only errors on main) |
-| ESLint (`pnpm --filter mobile lint`) | Clean |
-| Tests (`pnpm --filter mobile test`) | 685 pass, 0 fail |
-| Prettier | All 20 files formatted |
+| Gate                                 | Result                                          |
+| ------------------------------------ | ----------------------------------------------- |
+| TypeScript (`tsc --noEmit`)          | Clean (3 pre-existing test-only errors on main) |
+| ESLint (`pnpm --filter mobile lint`) | Clean                                           |
+| Tests (`pnpm --filter mobile test`)  | 685 pass, 0 fail                                |
+| Prettier                             | All 20 files formatted                          |
 
 ## Blocker
 
