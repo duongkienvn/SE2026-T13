@@ -15,6 +15,7 @@ import { useSessionSnapshot } from '../../infrastructure/auth/SessionProvider';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
 import { queryKeys } from '../../infrastructure/query/keys';
 import { BoardExportSection } from '../exports/BoardExportSection';
+import { BoardGroup, BoardSectionHeading } from './BoardGroup';
 import {
   useBoardRealtime,
   useRealtime,
@@ -26,14 +27,18 @@ import {
   Button,
   ConfirmDialog,
   ErrorState,
+  Icon,
+  ListRow,
   ScreenHeader,
   SegmentedControl,
   Skeleton,
-  Surface,
   TextField,
+  density,
+  sizes,
   spacing,
   typography,
   useTheme,
+  type IconName,
 } from '../../ui';
 import type { WorkspaceSummary } from '../workspaces/decoder';
 import { workspaceDirectoryOptions } from '../workspaces/queries';
@@ -493,7 +498,12 @@ function SettingsContent({
 
   return (
     <ScrollView
-      contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
+      contentContainerStyle={{
+        paddingHorizontal: density.gutter,
+        paddingTop: spacing.lg,
+        paddingBottom: spacing.xxl,
+        gap: spacing.lg,
+      }}
       keyboardShouldPersistTaps="handled"
     >
       <ScreenHeader
@@ -533,14 +543,9 @@ function SettingsContent({
           This board is archived. It can be viewed but no longer changed.
         </Text>
       )}
-      <Surface>
-        <View style={{ gap: spacing.sm }}>
-          <Text
-            accessibilityRole="header"
-            style={[typography.section, { color: c.text }]}
-          >
-            Details
-          </Text>
+      <View style={{ gap: spacing.xs }}>
+        <BoardSectionHeading title="Details" icon="info" />
+        <BoardGroup>
           <Detail label="Name" value={board.name} />
           <Detail
             label="Description"
@@ -565,37 +570,37 @@ function SettingsContent({
             label="Status"
             value={board.isArchived ? 'Archived · Read only' : 'Active'}
           />
-        </View>
-      </Surface>
-      <Surface>
-        <View style={{ gap: spacing.sm }}>
-          <Text
-            accessibilityRole="header"
-            style={[typography.section, { color: c.text }]}
-          >
-            Sharing
-          </Text>
+        </BoardGroup>
+      </View>
+      <View style={{ gap: spacing.xs }}>
+        <BoardSectionHeading title="Sharing" icon="account" />
+        <BoardGroup>
           {board.currentUserRole ? (
-            <Button
-              label="Board members"
-              variant="secondary"
+            <ListRow
+              title="Board members"
+              accessibilityLabel="Board members"
+              leading={<RowIcon name="account" />}
+              trailing={<RowChevron />}
               disabled={!ready || pending}
               onPress={() => router.push(`/boards/${boardId}/members`)}
             />
-          ) : (
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
-              Only explicit Board members can view the member list. Workspace
-              visibility provides read-only Board access.
-            </Text>
-          )}
-        </View>
-      </Surface>
-      <Button
-        label="Board activity"
-        variant="secondary"
-        disabled={!ready || pending}
-        onPress={() => router.push(`/boards/${boardId}/activity`)}
-      />
+          ) : null}
+          <ListRow
+            title="Board activity"
+            accessibilityLabel="Board activity"
+            leading={<RowIcon name="clock" />}
+            trailing={<RowChevron />}
+            disabled={!ready || pending}
+            onPress={() => router.push(`/boards/${boardId}/activity`)}
+          />
+        </BoardGroup>
+        {!board.currentUserRole && (
+          <Text style={[typography.supporting, { color: c.textSecondary }]}>
+            Only explicit Board members can view the member list. Workspace
+            visibility provides read-only Board access.
+          </Text>
+        )}
+      </View>
       <BoardExportSection
         identity={identity}
         boardId={boardId}
@@ -603,79 +608,82 @@ function SettingsContent({
         disabled={!ready || pending}
       />
       {(ownsActive || canRestore || sampleReview || sampleBlocked) && (
-        <Surface>
-          <View style={{ gap: spacing.sm }}>
-            <Text
-              accessibilityRole="header"
-              style={[typography.section, { color: c.text }]}
-            >
-              Manage board
+        <View style={{ gap: spacing.sm }}>
+          <BoardSectionHeading title="Manage board" icon="settings" />
+          {(ownsActive || canChangeVisibility) && (
+            <BoardGroup>
+              {ownsActive && (
+                <ListRow
+                  title="Edit details and background"
+                  accessibilityLabel="Edit details and background"
+                  leading={<RowIcon name="document" />}
+                  trailing={<RowChevron />}
+                  disabled={!ready}
+                  onPress={() => setSheet('edit')}
+                />
+              )}
+              {canChangeVisibility && (
+                <ListRow
+                  title="Change visibility"
+                  accessibilityLabel="Change visibility"
+                  leading={<RowIcon name="eye" />}
+                  trailing={<RowChevron />}
+                  disabled={!ready}
+                  onPress={() => setSheet('visibility')}
+                />
+              )}
+              {ownsActive && (
+                <ListRow
+                  title="Move to another workspace"
+                  accessibilityLabel="Move to another workspace"
+                  leading={<RowIcon name="boards" />}
+                  trailing={<RowChevron />}
+                  disabled={!ready}
+                  onPress={() => setSheet('move')}
+                />
+              )}
+            </BoardGroup>
+          )}
+          {ownsActive && !canChangeVisibility && (
+            <Text style={[typography.supporting, { color: c.textSecondary }]}>
+              {policy.isError
+                ? 'Could not check workspace rules for visibility. Try again later.'
+                : policy.isPending
+                  ? 'Checking workspace rules…'
+                  : 'Workspace rules do not allow visibility changes.'}
             </Text>
-            {ownsActive && (
-              <Button
-                label="Edit details and background"
-                variant="secondary"
-                disabled={!ready}
-                onPress={() => setSheet('edit')}
-              />
-            )}
-            {canChangeVisibility && (
-              <Button
-                label="Change visibility"
-                variant="secondary"
-                disabled={!ready}
-                onPress={() => setSheet('visibility')}
-              />
-            )}
-            {ownsActive && !canChangeVisibility && (
-              <Text style={[typography.supporting, { color: c.textSecondary }]}>
-                {policy.isError
-                  ? 'Could not check workspace rules for visibility. Try again later.'
-                  : policy.isPending
-                    ? 'Checking workspace rules…'
-                    : 'Workspace rules do not allow visibility changes.'}
-              </Text>
-            )}
-            {ownsActive && (
-              <Button
-                label="Move to another workspace"
-                variant="secondary"
-                disabled={!ready}
-                onPress={() => setSheet('move')}
-              />
-            )}
-            {ownsActive && (
-              <Button
-                label="Archive board"
-                variant="destructive"
-                disabled={!ready}
-                onPress={() => setSheet('archive')}
-              />
-            )}
-            {canRestore && (
-              <Button
-                label="Restore board"
-                disabled={!ready}
-                onPress={() => setSheet('restore')}
-              />
-            )}
-            {sampleReview && (
-              <Button
-                label="Remove sample board"
-                variant="destructive"
-                disabled={!ready || preview.isFetching}
-                onPress={() => setSheet('sample')}
-              />
-            )}
-            {sampleBlocked && (
-              <Text style={[typography.supporting, { color: c.textSecondary }]}>
-                Sample removal is unavailable for shared boards, boards with
-                collaborative history, or boards moved out of their original
-                Personal workspace.
-              </Text>
-            )}
-          </View>
-        </Surface>
+          )}
+          {canRestore && (
+            <Button
+              label="Restore board"
+              disabled={!ready}
+              onPress={() => setSheet('restore')}
+            />
+          )}
+          {ownsActive && (
+            <Button
+              label="Archive board"
+              variant="destructive"
+              disabled={!ready}
+              onPress={() => setSheet('archive')}
+            />
+          )}
+          {sampleReview && (
+            <Button
+              label="Remove sample board"
+              variant="destructive"
+              disabled={!ready || preview.isFetching}
+              onPress={() => setSheet('sample')}
+            />
+          )}
+          {sampleBlocked && (
+            <Text style={[typography.supporting, { color: c.textSecondary }]}>
+              Sample removal is unavailable for shared boards, boards with
+              collaborative history, or boards moved out of their original
+              Personal workspace.
+            </Text>
+          )}
+        </View>
       )}
       {!ownsActive && !canRestore && (
         <Text style={[typography.supporting, { color: c.textSecondary }]}>
@@ -753,11 +761,59 @@ function SettingsContent({
 function Detail({ label, value }: { label: string; value: string }) {
   const c = useTheme();
   return (
-    <View accessible accessibilityLabel={`${label}: ${value}`}>
+    <View
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+      style={{ paddingVertical: spacing.sm, gap: 2 }}
+    >
       <Text style={[typography.caption, { color: c.textSecondary }]}>
         {label}
       </Text>
       <Text style={[typography.body, { color: c.text }]}>{value}</Text>
+    </View>
+  );
+}
+
+function RowIcon({ name }: { name: IconName }) {
+  const c = useTheme();
+  return <Icon name={name} size={sizes.icon} color={c.textMuted} />;
+}
+
+function RowChevron() {
+  const c = useTheme();
+  return (
+    <Icon name="chevron-right" size={sizes.iconSmall} color={c.textMuted} />
+  );
+}
+
+/** A consequence line with a decorative registry icon instead of a bullet. */
+function Consequence({
+  icon,
+  text,
+  warning = false,
+}: {
+  icon: IconName;
+  text: string;
+  warning?: boolean;
+}) {
+  const c = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+      <View style={{ paddingTop: 2 }}>
+        <Icon
+          name={icon}
+          size={sizes.iconSmall}
+          color={warning ? c.warning : c.textMuted}
+        />
+      </View>
+      <Text
+        style={[
+          typography.supporting,
+          { flex: 1, color: warning ? c.warning : c.textSecondary },
+        ]}
+      >
+        {text}
+      </Text>
     </View>
   );
 }
@@ -920,18 +976,20 @@ function MoveSheet({
         />
       )}
       <View style={{ gap: spacing.xs }}>
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
-          • The board link stays the same.
-        </Text>
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
-          • People added to the board keep their access.
-        </Text>
-        <Text style={[typography.supporting, { color: c.warning }]}>
-          • The board will become Private in the destination.
-          {board.visibility === BoardVisibility.WORKSPACE_VISIBLE
-            ? ` Members of ${source?.name ?? 'the current workspace'} who relied on workspace visibility will lose access.`
-            : ''}
-        </Text>
+        <Consequence icon="link" text="The board link stays the same." />
+        <Consequence
+          icon="account"
+          text="People added to the board keep their access."
+        />
+        <Consequence
+          icon="lock"
+          warning
+          text={`The board will become Private in the destination.${
+            board.visibility === BoardVisibility.WORKSPACE_VISIBLE
+              ? ` Members of ${source?.name ?? 'the current workspace'} who relied on workspace visibility will lose access.`
+              : ''
+          }`}
+        />
       </View>
       <SheetError message={error} />
       <Button

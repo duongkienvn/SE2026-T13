@@ -8,12 +8,17 @@ import {
   Button,
   ConfirmDialog,
   FilterChip,
-  Surface,
+  Icon,
   spacing,
   typography,
   useTheme,
 } from '../../../ui';
-import { RosterPage, RosterSearch, useRosterPage } from './RosterPage';
+import {
+  RosterPage,
+  RosterRow,
+  RosterSearch,
+  useRosterPage,
+} from './RosterPage';
 import type { WorkspaceCollaborationContext } from './WorkspaceCollaborationScreen';
 import {
   canManageWorkspaceMembers,
@@ -147,14 +152,9 @@ export function MembersDirectory({
         itemLabel="Workspace member"
         empty="No members match this search."
         render={(member) => (
-          <Surface key={member.userId}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.md,
-              }}
-            >
+          <RosterRow
+            key={member.userId}
+            leading={
               <WorkspacePersonAvatar
                 context={context}
                 name={member.displayName}
@@ -162,36 +162,35 @@ export function MembersDirectory({
                 avatarUrl={member.avatarUrl}
                 revision={member.avatarRevision}
               />
-              <View style={{ flex: 1, gap: spacing.xs }}>
-                <Text style={[typography.strong, { color: c.text }]}>
-                  {member.displayName}
-                </Text>
-                <Text
-                  style={[typography.supporting, { color: c.textSecondary }]}
-                >
-                  Workspace {member.role}
-                  {member.userId === identity.userId ? ' · You' : ''}
-                </Text>
-                <Text
-                  style={[typography.supporting, { color: c.textSecondary }]}
-                >
-                  Joined {new Date(member.joinedAt).toLocaleDateString()}
-                </Text>
-              </View>
-            </View>
-            {manager && member.userId !== identity.userId && (
-              <Button
-                label={`Actions for ${member.displayName}`}
-                variant="link"
-                disabled={blocked}
-                onPress={() => {
-                  action.clearError();
-                  setNotice('');
-                  setCandidate({ kind: 'actions', member });
-                }}
-              />
-            )}
-          </Surface>
+            }
+            trailing={
+              manager &&
+              member.userId !== identity.userId && (
+                <Button
+                  label={`Actions for ${member.displayName}`}
+                  variant="icon"
+                  icon={<Icon name="more" />}
+                  disabled={blocked}
+                  onPress={() => {
+                    action.clearError();
+                    setNotice('');
+                    setCandidate({ kind: 'actions', member });
+                  }}
+                />
+              )
+            }
+          >
+            <Text style={[typography.body, { color: c.text }]}>
+              {member.displayName}
+            </Text>
+            <Text style={[typography.caption, { color: c.textSecondary }]}>
+              Workspace {member.role}
+              {member.userId === identity.userId ? ' · You' : ''}
+            </Text>
+            <Text style={[typography.caption, { color: c.textSecondary }]}>
+              Joined {new Date(member.joinedAt).toLocaleDateString()}
+            </Text>
+          </RosterRow>
         )}
       />
       {context.workspace.type === WorkspaceType.TEAM && (

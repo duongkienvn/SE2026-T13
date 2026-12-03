@@ -1,15 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useMobileData } from '../../../infrastructure/query/DataProvider';
 import {
   LoadingState,
   StatusChip,
-  Surface,
   spacing,
   typography,
   useTheme,
 } from '../../../ui';
-import { RosterPage, RosterSearch, useRosterPage } from './RosterPage';
+import {
+  RosterPage,
+  RosterRow,
+  RosterSearch,
+  useRosterPage,
+} from './RosterPage';
 import type { WorkspaceCollaborationContext } from './WorkspaceCollaborationScreen';
 import { WorkspacePersonAvatar } from './WorkspacePersonAvatar';
 import { workspaceGuestsOptions } from './queries';
@@ -53,38 +57,30 @@ export function GuestsDirectory({
                 : 'No guests are visible on the Board rosters you can access.'
             }
             render={(guest) => (
-              <Surface key={guest.user.id}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: spacing.md,
-                  }}
+              <View key={guest.user.id} style={{ paddingBottom: spacing.sm }}>
+                <RosterRow
+                  leading={
+                    <WorkspacePersonAvatar
+                      context={context}
+                      name={guest.user.displayName}
+                      userId={guest.user.id}
+                      avatarUrl={guest.user.avatarUrl}
+                    />
+                  }
                 >
-                  <WorkspacePersonAvatar
-                    context={context}
-                    name={guest.user.displayName}
-                    userId={guest.user.id}
-                    avatarUrl={guest.user.avatarUrl}
-                  />
-                  <View style={{ flex: 1, gap: spacing.xs }}>
-                    <Text style={[typography.strong, { color: c.text }]}>
-                      {guest.user.displayName}
-                    </Text>
-                    <Text
-                      style={[
-                        typography.supporting,
-                        { color: c.textSecondary },
-                      ]}
-                    >
-                      {guest.visibleBoardCount} visible Board
-                      {guest.visibleBoardCount === 1 ? '' : 's'}
-                    </Text>
-                  </View>
-                </View>
+                  <Text style={[typography.body, { color: c.text }]}>
+                    {guest.user.displayName}
+                  </Text>
+                  <Text
+                    style={[typography.caption, { color: c.textSecondary }]}
+                  >
+                    {guest.visibleBoardCount} visible Board
+                    {guest.visibleBoardCount === 1 ? '' : 's'}
+                  </Text>
+                </RosterRow>
                 {guest.boards.map((board) => (
-                  <View key={board.boardId} style={{ gap: spacing.xs }}>
-                    <Text style={[typography.body, { color: c.text }]}>
+                  <View key={board.boardId} style={styles.guestBoard}>
+                    <Text style={[typography.supporting, { color: c.text }]}>
                       {board.name}
                     </Text>
                     <View
@@ -101,10 +97,14 @@ export function GuestsDirectory({
                     </View>
                   </View>
                 ))}
-              </Surface>
+              </View>
             )}
           />
         )}
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  guestBoard: { gap: spacing.xs, paddingLeft: 52, paddingTop: spacing.xs },
+});

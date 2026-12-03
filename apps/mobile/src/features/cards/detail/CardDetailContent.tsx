@@ -18,7 +18,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import backIcon from 'expo-router/assets/react-navigation/elements/back-icon.png';
-import logo from '../../../../assets/brand/kanvexa-logo-v1.png';
 import type { SessionIdentity } from '../../../infrastructure/api/session-client';
 import { useMobileData } from '../../../infrastructure/query/DataProvider';
 import { queryKeys } from '../../../infrastructure/query/keys';
@@ -26,8 +25,9 @@ import { nextPage } from '../../../infrastructure/query/pagination';
 import type { ResourceId } from '../../../navigation/routes';
 import {
   Button,
+  Icon,
   StatusChip,
-  Surface,
+  density,
   spacing,
   typography,
   useTheme,
@@ -50,6 +50,7 @@ import {
   CardChecklistsSection,
   CardAttachmentsSection,
   CardCommentsSection,
+  CardSectionTitle,
   type CardDetailContext,
   type CardDetailSections,
 } from './sections';
@@ -78,12 +79,6 @@ export function DetailHeader({
         onPress={() =>
           router.canGoBack() ? router.back() : router.replace('/boards')
         }
-      />
-      <Image
-        source={logo}
-        accessibilityLabel="Kanvexa logo"
-        resizeMode="contain"
-        style={{ width: 28, height: 28 }}
       />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
@@ -225,25 +220,7 @@ export function CardDocument({
                   card.isArchived ? 'Restore card options' : 'Card actions'
                 }
                 variant="icon"
-                icon={
-                  <View
-                    style={{ flexDirection: 'row', gap: 3 }}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no"
-                  >
-                    {[0, 1, 2].map((dot) => (
-                      <View
-                        key={dot}
-                        style={{
-                          width: 3,
-                          height: 3,
-                          borderRadius: 2,
-                          backgroundColor: c.textSecondary,
-                        }}
-                      />
-                    ))}
-                  </View>
-                }
+                icon={<Icon name="more" />}
                 onPress={() =>
                   management.open({
                     kind: card.isArchived ? 'restore' : 'actions',
@@ -262,8 +239,8 @@ export function CardDocument({
           keyboardDismissMode="on-drag"
           contentContainerStyle={cardDetailStyles.content}
         >
-          <Text style={[typography.supporting, { color: c.primaryPressed }]}>
-            {board.name} › {column?.name ?? 'Column unavailable'}
+          <Text style={[typography.caption, { color: c.textSecondary }]}>
+            {board.name} · {column?.name ?? 'Column unavailable'}
           </Text>
           {(board.isArchived ||
             card.isArchived ||
@@ -279,28 +256,28 @@ export function CardDocument({
               tone="info"
             />
           )}
-          <View style={{ gap: spacing.sm }}>
-            <Text
-              selectable
-              accessibilityRole="header"
-              style={[typography.title, { color: c.text }]}
-            >
-              {card.title}
-            </Text>
-            <Text
-              selectable
-              style={[typography.supporting, { color: c.textSecondary }]}
-            >
-              Updated {new Date(card.updatedAt).toLocaleString()}
-            </Text>
+          <View style={cardDetailStyles.titleBlock}>
+            <View style={cardDetailStyles.titleText}>
+              <Text
+                selectable
+                accessibilityRole="header"
+                style={[typography.title, { color: c.text }]}
+              >
+                {card.title}
+              </Text>
+              <Text
+                selectable
+                style={[typography.caption, { color: c.textMuted }]}
+              >
+                Updated {new Date(card.updatedAt).toLocaleString()}
+              </Text>
+            </View>
             {canEdit && !editor.draft && (
-              <View style={{ alignSelf: 'flex-start' }}>
-                <Button
-                  label="Edit title"
-                  variant="link"
-                  onPress={() => editor.start('title')}
-                />
-              </View>
+              <Button
+                label="Edit title"
+                variant="link"
+                onPress={() => editor.start('title')}
+              />
             )}
           </View>
           {readError ? (
@@ -341,12 +318,7 @@ export function CardDocument({
             ) : (
               <>
                 <View style={cardDetailStyles.sectionHeading}>
-                  <Text
-                    accessibilityRole="header"
-                    style={[typography.strong, { color: c.text }]}
-                  >
-                    Description
-                  </Text>
+                  <CardSectionTitle title="Description" icon="document" />
                   {canEdit && !editor.draft && (
                     <Button
                       label="Edit description"
@@ -355,20 +327,16 @@ export function CardDocument({
                     />
                   )}
                 </View>
-                <Surface>
-                  <Text
-                    selectable
-                    dataDetectorType="none"
-                    style={[
-                      typography.body,
-                      {
-                        color: card.description ? c.textSecondary : c.textMuted,
-                      },
-                    ]}
-                  >
-                    {card.description || 'No description'}
-                  </Text>
-                </Surface>
+                <Text
+                  selectable
+                  dataDetectorType="none"
+                  style={[
+                    typography.body,
+                    { color: card.description ? c.text : c.textMuted },
+                  ]}
+                >
+                  {card.description || 'No description'}
+                </Text>
               </>
             )}
           </View>
@@ -460,13 +428,20 @@ export const cardDetailStyles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   content: {
-    padding: spacing.xl,
+    paddingHorizontal: density.gutter,
+    paddingTop: spacing.lg,
     gap: spacing.xl,
     width: '100%',
     maxWidth: 640,
     alignSelf: 'center',
     paddingBottom: spacing.xxxl,
   },
+  titleBlock: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  titleText: { flex: 1, minWidth: 0, gap: spacing.xs },
   sectionHeading: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -475,7 +450,7 @@ export const cardDetailStyles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   footer: {
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: density.gutter,
     paddingVertical: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',

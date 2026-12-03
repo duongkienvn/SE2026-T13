@@ -1,9 +1,10 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { ApiPaginatedResponse } from '@kanban/shared';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   Button,
+  Icon,
   LoadingState,
   TextField,
   spacing,
@@ -12,6 +13,7 @@ import {
 } from '../../../ui';
 import { useWorkspaceRetryReady, workspaceErrorMessage } from '../status';
 import { maxWorkspacePage } from '../api';
+import { BoardGroup } from '../../boards/BoardGroup';
 
 export function useRosterPage() {
   const [page, setPage] = useState(1);
@@ -38,23 +40,27 @@ export function RosterSearch({
   online: boolean;
 }) {
   return (
-    <>
-      <TextField
-        label="Search by display name"
-        value={roster.draft}
-        editable={online}
-        onChangeText={roster.setDraft}
-        maxLength={120}
-        returnKeyType="search"
-        onSubmitEditing={online ? roster.submitSearch : undefined}
-      />
+    <View style={styles.searchLine}>
+      <View style={styles.search}>
+        <TextField
+          label="Search by display name"
+          value={roster.draft}
+          editable={online}
+          onChangeText={roster.setDraft}
+          maxLength={120}
+          returnKeyType="search"
+          onSubmitEditing={online ? roster.submitSearch : undefined}
+          leading={<Icon name="search" />}
+        />
+      </View>
       <Button
         label="Search"
-        variant="secondary"
+        variant="icon"
+        icon={<Icon name="search" />}
         disabled={!online}
         onPress={roster.submitSearch}
       />
-    </>
+    </View>
   );
 }
 
@@ -112,13 +118,13 @@ export function RosterPage<T>({
         {meta.totalPages > 1 && ` · Page ${meta.page} of ${meta.totalPages}`}
       </Text>
       {data.length ? (
-        data.map(render)
+        <BoardGroup>{data.map(render)}</BoardGroup>
       ) : (
-        <Text style={[typography.body, { color: c.textSecondary }]}>
+        <Text style={[typography.supporting, { color: c.textSecondary }]}>
           {empty}
         </Text>
       )}
-      <View style={{ gap: spacing.sm }}>
+      <View style={styles.paging}>
         {page > 1 && (
           <Button
             label="Previous page"
@@ -145,3 +151,41 @@ export function RosterPage<T>({
     </>
   );
 }
+
+/** A person row inside the roster group; trailing actions stay siblings. */
+export function RosterRow({
+  leading,
+  children,
+  trailing,
+}: {
+  leading: ReactNode;
+  children: ReactNode;
+  trailing?: ReactNode;
+}) {
+  return (
+    <View style={styles.row}>
+      {leading}
+      <View style={styles.rowText}>{children}</View>
+      {trailing}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  searchLine: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  search: { flex: 1, minWidth: 0 },
+  paging: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+    minHeight: 56,
+  },
+  rowText: { flex: 1, minWidth: 0, gap: 2 },
+});

@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -16,17 +15,18 @@ import {
   type HomeDashboard,
   type TaskCardSummary,
 } from '@kanban/shared';
-import tasksIcon from '../../../assets/navigation/tasks.png';
 import {
   Button,
   Icon,
   Separator,
+  density,
   elevation,
   radius,
   sizes,
   spacing,
   typography,
   useTheme,
+  type IconName,
 } from '../../ui';
 import { BoardArtwork } from './BoardArtwork';
 import { dueLabel, formatHomeDate } from './presentation';
@@ -51,18 +51,22 @@ function HomePressable({
     />
   );
 }
+
 export function HomeHeading({
   title,
+  icon,
   action,
   onPress,
 }: {
   title: string;
+  icon?: IconName;
   action?: string;
   onPress?: () => void;
 }) {
   const c = useTheme();
   return (
     <View style={styles.heading}>
+      {icon && <Icon name={icon} size={sizes.iconSmall} color={c.textMuted} />}
       <Text
         accessibilityRole="header"
         style={[typography.section, { color: c.text, flex: 1 }]}
@@ -76,31 +80,14 @@ export function HomeHeading({
   );
 }
 
-function TileSymbol({ due }: { due: boolean }) {
+function Chevron() {
   const c = useTheme();
   return (
-    <View
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      style={[
-        styles.tileSymbol,
-        { backgroundColor: due ? c.surfaceSoft : c.primaryTint },
-      ]}
-    >
-      {due ? (
-        <View style={[styles.clock, { borderColor: c.warning }]}>
-          <View style={[styles.clockHand, { borderColor: c.warning }]} />
-        </View>
-      ) : (
-        <Image
-          source={tasksIcon}
-          style={{ width: 22, height: 22, tintColor: c.focus }}
-        />
-      )}
-    </View>
+    <Icon name="chevron-right" size={sizes.iconSmall} color={c.textMuted} />
   );
 }
 
+/** Two genuine server totals; each opens My Tasks. */
 export function SummaryTiles({
   summary,
   openTasks,
@@ -111,9 +98,9 @@ export function SummaryTiles({
   const c = useTheme();
   const { width, fontScale } = useWindowDimensions();
   const stacked =
-    Math.min(width - 2 * spacing.xl, sizes.contentMax) /
+    Math.min(width - 2 * density.gutter, sizes.contentMax) /
       Math.max(1, fontScale) <
-    190;
+    300;
   return (
     <View style={[styles.tiles, stacked && { flexDirection: 'column' }]}>
       {(['My tasks', 'Due soon'] as const).map((label) => {
@@ -123,28 +110,39 @@ export function SummaryTiles({
           : summary?.assignedActiveCount;
         const content = (
           <>
-            <TileSymbol due={due} />
-            {value === undefined ? (
-              <Placeholder width="38%" height={35} />
-            ) : (
-              <Text
-                style={[
-                  typography.display,
-                  typography.numeric,
-                  { color: c.text },
-                ]}
-              >
-                {value}
-              </Text>
-            )}
-            <View style={styles.tileLabel}>
-              <Text
-                style={[typography.body, { flex: 1, color: c.textSecondary }]}
-              >
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={[
+                styles.tileSymbol,
+                { backgroundColor: due ? c.surfaceSoft : c.primaryTint },
+              ]}
+            >
+              <Icon
+                name={due ? 'clock' : 'tasks'}
+                size={sizes.icon}
+                color={due ? c.warning : c.primaryPressed}
+              />
+            </View>
+            <View style={styles.tileText}>
+              {value === undefined ? (
+                <Placeholder width="40%" height={24} />
+              ) : (
+                <Text
+                  style={[
+                    typography.title,
+                    typography.numeric,
+                    { color: c.text },
+                  ]}
+                >
+                  {value}
+                </Text>
+              )}
+              <Text style={[typography.supporting, { color: c.textSecondary }]}>
                 {label}
               </Text>
-              {value !== undefined && <Chevron />}
             </View>
+            {value !== undefined && <Chevron />}
           </>
         );
         const frame = [
@@ -164,8 +162,8 @@ export function SummaryTiles({
             onPress={openTasks}
             style={({ pressed, focused }) => [
               frame,
-              pressed && { opacity: 0.8 },
-              focused && { borderColor: c.focus },
+              pressed && { backgroundColor: c.pressed },
+              focused && { borderColor: c.focus, borderWidth: 2 },
             ]}
           >
             {content}
@@ -176,52 +174,19 @@ export function SummaryTiles({
   );
 }
 
-function Chevron() {
-  const c = useTheme();
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      style={[styles.chevron, { borderColor: c.textMuted }]}
-    />
-  );
-}
-
-function Panel({
-  children,
-  flat = false,
-}: {
-  children: ReactNode;
-  flat?: boolean;
-}) {
-  const c = useTheme();
-  return (
-    <View
-      style={[
-        styles.panel,
-        flat && { borderWidth: 0, borderRadius: 0 },
-        elevation.surface,
-        { backgroundColor: c.surface, borderColor: c.border },
-      ]}
-    >
-      {children}
-    </View>
-  );
-}
-
 function PreviewRow({
   label,
   title,
+  aside,
   metadata,
   leading,
-  trailing,
   onPress,
 }: {
   label: string;
   title: string;
+  aside?: ReactNode;
   metadata?: ReactNode;
   leading: ReactNode;
-  trailing?: ReactNode;
   onPress: () => void;
 }) {
   const c = useTheme();
@@ -234,18 +199,24 @@ function PreviewRow({
         styles.row,
         {
           borderColor: focused ? c.focus : 'transparent',
-          backgroundColor: pressed ? c.surfaceSoft : c.surface,
+          backgroundColor: pressed ? c.pressed : 'transparent',
         },
       ]}
     >
       {leading}
       <View style={styles.rowContent}>
-        <Text numberOfLines={2} style={[typography.strong, { color: c.text }]}>
-          {title}
-        </Text>
+        <View style={styles.rowTitle}>
+          <Text
+            numberOfLines={2}
+            style={[typography.body, styles.rowTitleText, { color: c.text }]}
+          >
+            {title}
+          </Text>
+          {aside}
+        </View>
         {metadata}
       </View>
-      {trailing}
+      <Chevron />
     </HomePressable>
   );
 }
@@ -255,7 +226,7 @@ function PreviewMeta({ children }: { children: ReactNode }) {
   return (
     <Text
       numberOfLines={2}
-      style={[typography.supporting, { color: c.textSecondary }]}
+      style={[typography.caption, { color: c.textSecondary }]}
     >
       {children}
     </Text>
@@ -274,14 +245,9 @@ export function UpNext({
   openCard: (task: TaskCardSummary) => void;
 }) {
   const c = useTheme();
-  if (!tasks.length)
-    return (
-      <Panel flat>
-        <Empty text="No assigned tasks with due dates." />
-      </Panel>
-    );
+  if (!tasks.length) return <Empty text="No assigned tasks with due dates." />;
   return (
-    <Panel flat>
+    <View>
       {tasks.map((task, index) => {
         const due = dueLabel(task, now, preferences);
         const labelNames = task.labels.map((label) => label.name);
@@ -297,31 +263,27 @@ export function UpNext({
             <PreviewRow
               label={`Open ${task.title}, ${task.boardName}, ${task.workspaceName}, ${due}${labelNames.length ? ', Labels: ' + labelNames.join(', ') : ''}`}
               title={task.title}
-              leading={<Icon name="document" size={sizes.iconSmall} />}
-              trailing={<Chevron />}
+              leading={
+                <View style={styles.rowIcon}>
+                  <Icon
+                    name="document"
+                    size={sizes.iconSmall}
+                    color={c.textMuted}
+                  />
+                </View>
+              }
+              aside={
+                <Text
+                  style={[typography.caption, styles.due, { color: dueColor }]}
+                >
+                  {due}
+                </Text>
+              }
               metadata={
                 <>
-                  <View style={styles.taskMeta}>
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        typography.supporting,
-                        styles.taskBoard,
-                        { color: c.textSecondary },
-                      ]}
-                    >
-                      {task.boardName} · {task.workspaceName}
-                    </Text>
-                    <Text
-                      style={[
-                        typography.caption,
-                        styles.dueBadge,
-                        { color: dueColor, backgroundColor: c.surfaceSoft },
-                      ]}
-                    >
-                      {due}
-                    </Text>
-                  </View>
+                  <PreviewMeta>
+                    {task.boardName} · {task.workspaceName}
+                  </PreviewMeta>
                   {labelNames.length > 0 && (
                     <PreviewMeta>{labelNames.join(' · ')}</PreviewMeta>
                   )}
@@ -332,7 +294,7 @@ export function UpNext({
           </View>
         );
       })}
-    </Panel>
+    </View>
   );
 }
 
@@ -350,46 +312,75 @@ export function BoardCollection({
   const c = useTheme();
   const starred = kind === 'starred';
   return (
-    <View style={{ gap: spacing.sm }}>
-      <Text
-        accessibilityRole="header"
-        style={[typography.strong, { color: c.textSecondary }]}
-      >
-        {starred ? 'Starred Boards' : 'Recent Boards'}
-      </Text>
-      <Panel>
-        {!boards.length && (
-          <Empty
-            text={
-              starred ? 'No starred boards yet.' : 'No recently viewed boards.'
-            }
-          />
-        )}
-        {boards.map((board, index) => {
-          const viewed =
-            !starred && board.lastViewedAt
-              ? `Viewed ${formatHomeDate(new Date(board.lastViewedAt), preferences)}`
-              : '';
-          const metadata = [board.isStarred && 'Starred', viewed]
-            .filter(Boolean)
-            .join(' · ');
-          return (
-            <View key={board.id}>
-              {index > 0 && <Separator />}
-              <PreviewRow
-                label={`Open board ${board.name}${metadata ? ', ' + metadata : ''}`}
-                title={board.name}
-                leading={<BoardArtwork preset={board.backgroundPreset} />}
-                trailing={<Chevron />}
-                metadata={
-                  metadata ? <PreviewMeta>{metadata}</PreviewMeta> : undefined
-                }
-                onPress={() => openBoard(board)}
-              />
-            </View>
-          );
-        })}
-      </Panel>
+    <View style={{ gap: spacing.xs }}>
+      <View style={styles.subheading}>
+        <Icon
+          name={starred ? 'star' : 'clock'}
+          size={sizes.iconSmall}
+          color={c.textMuted}
+        />
+        <Text
+          accessibilityRole="header"
+          style={[typography.label, { color: c.textSecondary }]}
+        >
+          {starred ? 'Starred' : 'Recent'}
+        </Text>
+      </View>
+      {!boards.length ? (
+        <Empty
+          text={
+            starred ? 'No starred boards yet.' : 'No recently viewed boards.'
+          }
+        />
+      ) : (
+        <Panel>
+          {boards.map((board, index) => {
+            const viewed =
+              !starred && board.lastViewedAt
+                ? `Viewed ${formatHomeDate(new Date(board.lastViewedAt), preferences)}`
+                : '';
+            const metadata = [board.isStarred && 'Starred', viewed]
+              .filter(Boolean)
+              .join(' · ');
+            return (
+              <View key={board.id}>
+                {index > 0 && <Separator />}
+                <PreviewRow
+                  label={`Open board ${board.name}${metadata ? ', ' + metadata : ''}`}
+                  title={board.name}
+                  leading={
+                    <BoardArtwork
+                      preset={board.backgroundPreset}
+                      width={36}
+                      height={36}
+                    />
+                  }
+                  metadata={
+                    metadata ? <PreviewMeta>{metadata}</PreviewMeta> : undefined
+                  }
+                  onPress={() => openBoard(board)}
+                />
+              </View>
+            );
+          })}
+        </Panel>
+      )}
+    </View>
+  );
+}
+
+/** Board previews are purposeful work surfaces; task rows stay continuous. */
+function Panel({ children }: { children: ReactNode }) {
+  const c = useTheme();
+  return (
+    <View
+      style={[
+        styles.panel,
+        elevation.surface,
+        { backgroundColor: c.surface, borderColor: c.border },
+      ]}
+    >
+      {children}
     </View>
   );
 }
@@ -397,7 +388,9 @@ export function BoardCollection({
 function Empty({ text }: { text: string }) {
   const c = useTheme();
   return (
-    <Text style={[styles.empty, typography.body, { color: c.textSecondary }]}>
+    <Text
+      style={[styles.empty, typography.supporting, { color: c.textSecondary }]}
+    >
       {text}
     </Text>
   );
@@ -425,13 +418,13 @@ function Placeholder({
 
 function SkeletonRows({ count }: { count: number }) {
   return (
-    <Panel>
+    <View>
       {Array.from({ length: count }, (_, i) => (
         <View key={i}>
           {i > 0 && <Separator />}
           <View style={styles.row}>
-            <View style={{ width: 40 }}>
-              <Placeholder width="100%" height={32} />
+            <View style={{ width: 36 }}>
+              <Placeholder width="100%" height={28} />
             </View>
             <View style={styles.rowContent}>
               <Placeholder width="70%" height={14} />
@@ -440,7 +433,7 @@ function SkeletonRows({ count }: { count: number }) {
           </View>
         </View>
       ))}
-    </Panel>
+    </View>
   );
 }
 
@@ -460,11 +453,11 @@ export function HomeSkeleton() {
       >
         <SummaryTiles />
         <View>
-          <HomeHeading title="Up next" />
+          <HomeHeading title="Up next" icon="tasks" />
           <SkeletonRows count={3} />
         </View>
         <View>
-          <HomeHeading title="Your boards" />
+          <HomeHeading title="Your boards" icon="boards" />
           <SkeletonRows count={2} />
         </View>
       </View>
@@ -473,45 +466,26 @@ export function HomeSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: spacing.md },
+  tiles: { flexDirection: 'row', gap: spacing.sm },
   tile: {
     flex: 1,
     minWidth: 0,
-    minHeight: 130,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  tileLabel: {
+    minHeight: density.row,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingRight: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.md,
   },
+  tileText: { flex: 1, minWidth: 0 },
   tileSymbol: {
     width: 36,
     height: 36,
     borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  clock: {
-    width: 21,
-    height: 21,
-    borderWidth: 2,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clockHand: {
-    height: 7,
-    width: 6,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    marginLeft: 4,
-    marginBottom: 4,
   },
   heading: {
     flexDirection: 'row',
@@ -519,42 +493,33 @@ const styles = StyleSheet.create({
     minHeight: sizes.touch,
     gap: spacing.sm,
   },
-  chevron: {
-    width: 8,
-    height: 8,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    transform: [{ rotate: '45deg' }],
-    marginRight: spacing.xs,
+  subheading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingTop: spacing.xs,
   },
   panel: { borderRadius: radius.card, borderWidth: 1, overflow: 'hidden' },
   row: {
-    minHeight: 68,
+    minHeight: sizes.touch,
     flexDirection: 'row',
     alignItems: 'center',
-    padding: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
     borderWidth: 2,
+    borderRadius: radius.control,
     gap: spacing.md,
   },
-  rowContent: { flex: 1, minWidth: 0, gap: spacing.xs },
-  taskMarker: {
-    width: 19,
-    height: 19,
-    borderWidth: 1.5,
-    borderRadius: radius.pill,
-  },
-  taskMeta: {
+  rowIcon: { alignSelf: 'flex-start', paddingTop: 3 },
+  rowContent: { flex: 1, minWidth: 0, gap: 2 },
+  rowTitle: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.xs,
+    alignItems: 'baseline',
+    columnGap: spacing.sm,
   },
-  dueBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.pill,
-  },
-  taskBoard: { flexShrink: 1, minWidth: 90 },
-  empty: { padding: spacing.lg },
+  rowTitleText: { flexGrow: 1, flexShrink: 1, flexBasis: 140 },
+  due: { flexShrink: 0, maxWidth: '100%' },
+  empty: { paddingVertical: spacing.sm },
   skeleton: { gap: spacing.lg },
 });

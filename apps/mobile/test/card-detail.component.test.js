@@ -345,7 +345,7 @@ test('authorized cold link renders the verified Board/Column/Card, safe plain te
   const env = await setup();
   try {
     await screen.findByText('Card 1');
-    await screen.findByText('Product Roadmap › Column 1');
+    await screen.findByText('Product Roadmap · Column 1');
     expect(screen.getByText('Original\nsecond line')).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Attachments' })).toBeTruthy();
     expect(screen.queryByText('High Priority')).toBeNull();
@@ -364,6 +364,26 @@ test('authorized cold link renders the verified Board/Column/Card, safe plain te
     expect(
       screen.getByTestId('card-detail-scroll').props.keyboardShouldPersistTaps,
     ).toBe('handled');
+  } finally {
+    await env.dispose();
+  }
+});
+
+test('MOB-47: Card Detail uses one compact header, plain breadcrumb, shared section headings and registry glyphs', async () => {
+  const env = await setup();
+  try {
+    await screen.findByText('Product Roadmap · Column 1');
+    // The pushed screen keeps Back and context without a second brand mark.
+    expect(screen.queryByLabelText('Kanvexa logo')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+    expect(screen.queryByText(/›/)).toBeNull();
+    for (const name of ['Description', 'Attachments', 'Comments'])
+      expect(screen.getByRole('header', { name })).toBeTruthy();
+    // The description reads as content, not a nested framed card.
+    const description = screen.getByText('Original\nsecond line');
+    expect(description.parent).not.toHaveStyle({ borderWidth: 1 });
+    // Title editing stays available beside the title.
+    expect(screen.getByRole('button', { name: 'Edit title' })).toBeTruthy();
   } finally {
     await env.dispose();
   }
@@ -691,7 +711,7 @@ test('archive/restore and Move use existing MOB-17 sheets and commands', async (
     await press('Move');
     await press('Column 2');
     await press('Move to end of column');
-    await screen.findByText('Product Roadmap › Column 2');
+    await screen.findByText('Product Roadmap · Column 2');
     await press('Card actions');
     await press('Archive');
     await press('Archive card');

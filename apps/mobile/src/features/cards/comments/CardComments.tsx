@@ -26,7 +26,10 @@ import {
   useWorkspaceRetryReady,
   workspaceErrorMessage,
 } from '../../workspaces/status';
-import type { CardDetailSectionProps } from '../detail/sections';
+import {
+  CardSectionTitle,
+  type CardDetailSectionProps,
+} from '../detail/sections';
 import { createCommentsApi, type Comment } from './api';
 import { useCommentMutation, useComments } from './hooks';
 import { MentionComposer, composerStyles } from './MentionComposer';
@@ -361,12 +364,7 @@ export function CardComments({ context }: CardDetailSectionProps) {
   return (
     <View testID="card-comments" style={{ gap: spacing.md }}>
       <View style={styles.heading}>
-        <Text
-          accessibilityRole="header"
-          style={[typography.strong, { color: c.text }]}
-        >
-          Comments
-        </Text>
+        <CardSectionTitle title="Comments" icon="inbox" />
         {pageData && (
           <Text
             style={[
