@@ -107,22 +107,28 @@ const Preview = memo(function Preview({
   const meta = (icon: IconName, text: string) => (
     <View style={styles.meta}>
       <Icon name={icon} size={sizes.iconSmall} color={c.textMuted} />
-      <Text style={[typography.caption, { color: c.textSecondary }]}>
+      <Text
+        style={[typography.caption, { color: c.textSecondary, flexShrink: 1 }]}
+      >
         {text}
       </Text>
     </View>
   );
   return (
-    <View>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: c.surface, borderColor: c.border },
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         onPress={() => onOpen(card)}
         style={({ pressed }) => [
-          styles.card,
+          styles.cardContent,
           {
             backgroundColor: pressed ? c.pressed : c.surface,
-            borderColor: c.border,
           },
         ]}
       >
@@ -143,15 +149,7 @@ const Preview = memo(function Preview({
             {!!labelFallback && <LabelChip label={labelFallback} compact />}
           </View>
         )}
-        <Text
-          style={[
-            typography.body,
-            { color: c.text },
-            actions && { paddingRight: sizes.touch - spacing.md },
-          ]}
-        >
-          {card.title}
-        </Text>
+        <Text style={[typography.body, { color: c.text }]}>{card.title}</Text>
         {(due || !!checklist?.totalItems || !!attachments || !!comments) && (
           <View style={styles.badges}>
             {due && (
@@ -642,14 +640,29 @@ const styles = StyleSheet.create({
   addCard: { alignItems: 'flex-start', paddingHorizontal: spacing.xs },
   cards: { paddingHorizontal: spacing.sm, paddingBottom: spacing.md },
   card: {
+    flexDirection: 'row',
     borderWidth: 1,
     borderRadius: radius.card,
+    overflow: 'hidden',
+  },
+  cardContent: {
+    flex: 1,
+    minWidth: 0,
     padding: spacing.md,
     gap: spacing.sm,
     minHeight: sizes.touch,
   },
-  cardActions: { position: 'absolute', top: 0, right: 0 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  cardActions: {
+    width: sizes.touch,
+    flexShrink: 0,
+    alignSelf: 'flex-start',
+  },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: '100%',
+    gap: 2,
+  },
   people: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   badges: {
     flexDirection: 'row',
