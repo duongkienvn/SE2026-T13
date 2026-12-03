@@ -1,6 +1,6 @@
 # Kanvexa — Project Overview
 
-Kanvexa is an open-source collaborative Kanban web application available at [kanvexa.tech](https://kanvexa.tech). It brings personal and team Workspaces, shared Boards, detailed Cards and realtime collaboration into one browser application. Setup, technology versions and development commands are documented in the [root README](../README.md).
+Kanvexa is an open-source collaborative Kanban application with Web and Expo/React Native clients sharing a NestJS API. The production Web entry is [kanvexa.tech](https://kanvexa.tech). It brings personal and team Workspaces, shared Boards, detailed Cards and realtime collaboration to browser and native interfaces. Setup, technology versions and development commands are documented in the [root README](../README.md).
 
 This document describes the implemented product and its architecture boundaries. Per-feature task records preserve the decisions and verification performed when each change was delivered; they do not prove that every optional provider is configured on a particular deployment.
 
@@ -25,7 +25,7 @@ Storage and delivery are configurable capabilities. Production file uploads requ
 - Workspace-visible Boards can grant eligible Workspace members read-only access without creating a Board membership. The server determines read, write and owner capabilities for every resource.
 - Archived Boards are read-only; restore is an owner action. Card archive/restore preserves Card data and validates its Board/Column relationships.
 - REST and Socket.IO authenticate the same account and enforce current access. Credential changes invalidate prior JWT versions and revoke old active socket receive grants in the current backend process.
-- Browser caches, subscriptions and late request completions are scoped to the initiating session and authorized Board. Access loss removes protected data rather than leaving stale editable state.
+- Browser and native caches, subscriptions and late request completions are scoped to the initiating session and authorized Board. Access loss removes protected data rather than leaving stale editable state.
 - Board export requires current Board ownership. Account export is restricted to the caller's allowed metadata. Account deletion requires fresh proof and resolution of ownership blockers; shared work is retained with anonymized authorship.
 
 See the [access blueprint](design/product-ux-blueprint.md), [Board authorization service](../apps/backend/src/api/board-members/board-authorization.service.ts) and the [account privacy record](tasks/frontend/p5-account-security-privacy-ui.md) for detailed rules.
@@ -50,6 +50,7 @@ Workspace is not another name for Board. A Card does not have a separate standal
 ## Architecture and code placement
 
 - `apps/frontend`: React/TypeScript, Vite, routing/providers under `src/app/`, feature modules under `src/features/`, shared components under `src/components/` and tokens in `src/style.css`. TanStack Query owns server state; React owns local interaction state.
+- `apps/mobile`: Expo/React Native/TypeScript and Expo Router. `src/app/` owns routes/providers; `src/features/`, `src/infrastructure/`, `src/navigation/` and `src/ui/` own native screens, session/network/realtime boundaries, navigation and Quiet Precision primitives. SecureStore owns the credential; sensitive Query caches remain disposable.
 - `apps/backend`: NestJS modular monolith. Business services, DTOs and entities live under `src/api/<feature>/`; `src/realtime/` handles authenticated transport, access coordination and presence. File storage and mail integrations remain backend-only.
 - `packages/shared`: shared contracts, types, enums and event names. It contains no TypeORM entities, business services or server credentials.
 - PostgreSQL owns persistent business state. TypeORM uses Data Mapper repositories and explicit migrations, with `synchronize: false` and `migrationsRun: false`.
@@ -65,6 +66,12 @@ Read [system architecture](architecture/system-architecture.md), [frontend archi
 3. Open a Board in Kanban, Calendar or Table view; manage Cards according to the current access level. Other authorized viewers receive realtime hints and refresh the affected data.
 4. Use Home, My Tasks, Search and Notifications to return to relevant work. Configure appearance, preferences and account security in Settings.
 5. Export authorized data or complete the guarded account-deletion flow from Data & Privacy.
+
+## Final planned mobile handoff
+
+Feature phases MOB-01–41, subsequent stabilization and MOB-46–49's Quiet Precision redesign are represented in current source. This is implementation coverage, not proof of every platform/provider workflow. [The mobile roadmap](mobile/KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status) records the revised issue meanings and [testing guide](mobile/testing.md#verification-boundaries-and-final-handoff) separates automated gates, retained Android evidence and missing native checks.
+
+MOB-50 was intentionally skipped by the project owner. MOB-51 closes documentation and safe repository maintenance; it does not perform a full regression campaign, sign/store-submit a native release or deploy production. iOS/VoiceOver, spoken TalkBack and configured native Google/push/file handoffs retain their documented evidence gaps. The deployed Web URL is a separate observation from the implementation state of this checkout.
 
 ## Documentation map
 
