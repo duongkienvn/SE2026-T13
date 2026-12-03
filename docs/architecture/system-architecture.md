@@ -4,7 +4,9 @@
 
 Kanvexa là ứng dụng Kanban cộng tác với Personal/team Workspaces, Board discovery, Kanban/Calendar/Table views, Card content, collaboration, productivity và account/privacy settings. Xem [project overview](../project-overview.md) cho inventory sản phẩm hiện có.
 
-Kiến trúc là một modular monolith với PostgreSQL làm nơi lưu trữ persistent business state. Frontend chạy trong trình duyệt, backend cung cấp REST API và realtime layer, còn `packages/shared` chứa các contract hoặc kiểu dữ liệu thực sự dùng chung giữa frontend và backend.
+Kiến trúc là một modular monolith với PostgreSQL làm nơi lưu trữ persistent business state. Web và Expo/React Native là hai client độc lập của cùng REST API và realtime layer; `packages/shared` cung cấp contracts cho cả ba workspace ứng dụng. Không có mobile backend hoặc Redis/cache service riêng.
+
+This describes the current checkout. A reachable Web origin does not establish the deployed revision, optional provider configuration or native release readiness. See the [production runbook](../deployment/production.md) for authorized operational verification.
 
 Đây là kiến trúc của ứng dụng đã triển khai, không phải skeleton hoặc đề xuất feature tương lai. [Entities](../../apps/backend/src/api/), [migrations](../../apps/backend/src/database/migrations/) và [frontend routes](../../apps/frontend/src/app/routes.tsx) thể hiện các boundary thực tế; task records giữ lịch sử triển khai của từng phần.
 
@@ -17,6 +19,7 @@ flowchart LR
     Backend[NestJS Backend\nREST Controllers + Services\nRealtime Layer]
     Database[(PostgreSQL)]
     Shared[packages/shared\nShared contracts, types, enums]
+    Mobile[Native mobile\nExpo Router + React Native\nTanStack Query + SecureStore]
 
     Browser --> Frontend
     Frontend -->|REST: query + command| Backend
@@ -24,6 +27,9 @@ flowchart LR
     Backend -->|read / write| Database
     Frontend -.->|uses shared contracts| Shared
     Backend -.->|uses shared contracts| Shared
+    Mobile -->|REST commands and queries| Backend
+    Mobile <-->|Socket.IO hints and presence| Backend
+    Mobile -.->|compiled ESM contracts| Shared
 ```
 
 ### Frontend
@@ -38,6 +44,12 @@ Frontend là ứng dụng React chạy local trong trình duyệt. Frontend ch�
 
 Frontend không phải source of truth cho persistent business state. Optimistic UI là cơ chế phản hồi tạm thời; kết quả cuối cùng phải do backend xác nhận. Cache và late responses được scope theo session và Board access để logout hoặc mất quyền không giữ dữ liệu riêng tư.
 
+### Native mobile
+
+`apps/mobile` uses the same API and authorization as Web. Expo Router owns four tabs (Home, My Tasks, Boards, Inbox) and supporting stacks/sheets. A SecureStore-backed session manager owns fixed-expiry credentials. Session/generation-scoped Query caches, resource fences and foreground revalidation prevent stale account or Board data from becoming readable. Realtime reconciles hints through REST and reconnect resync. [Quiet Precision](../mobile/MOB-46-DESIGN-SYSTEM.md) governs native UI; Web keeps its own components and tokens.
+
+The [root provider tree](../../apps/mobile/src/app/_layout.tsx) owns session, data, realtime, account theme, unread projection and push lifecycle. [Mobile architecture](../mobile/KANVEXA_MOBILE_ARCHITECTURE.md#implemented-native-boundaries) describes current contracts; the original proposal is retained there as history.
+
 ### Backend
 
 Backend là NestJS modular monolith. Backend chịu trách nhiệm:
@@ -50,6 +62,12 @@ Backend là NestJS modular monolith. Backend chịu trách nhiệm:
 - điều phối realtime layer sau khi business operation đã persist thành công.
 
 Các API area hiện có gồm `auth`, `users`, `workspaces`, `boards`, `board-members`, `columns`, `cards`, `labels`, `comments`, `activities`, `productivity`, `search`, `notifications`, `exports` và `health`. `realtime` là cross-cutting layer, không chứa core business logic. Private storage, mail, reminder/delivery workers và cleanup thuộc backend.
+
+### Background processing and notification delivery
+
+The NestJS process hosts bounded reminder/email and push workers. `TASK_NOTIFICATION_JOBS_ENABLED` gates the reminder scanner/dispatcher, `TASK_NOTIFICATION_EMAIL_ENABLED` independently gates task email, and `PUSH_NOTIFICATIONS_ENABLED` gates push delivery. PostgreSQL stores notification/read state and durable delivery work. Transient socket rooms and in-memory coordination are not durable queues or a replay log. Provider credentials stay server-side; public client availability hints cannot enable server delivery.
+
+Mobile's app-lifetime `InboxUnreadProvider` projects the same authorized, session-scoped count query used by Inbox and shares its mutation/review state. See the [reminder worker](../../apps/backend/src/api/notifications/task-notification-worker.service.ts), [push worker](../../apps/backend/src/api/push/push-worker.service.ts) and [mobile realtime guide](../mobile/realtime.md).
 
 ### PostgreSQL
 
