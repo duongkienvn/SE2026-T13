@@ -185,6 +185,8 @@ pnpm --filter @kanban/mobile dev --clear
 
 ## Native Google Sign-In setup (MOB-09)
 
+`app.config.ts` also accepts optional build-time `GOOGLE_SERVICES_JSON`, a path to the Android provider file. Supply that file privately for an authorized configured native build; the conventional local `apps/mobile/google-services.json` path is ignored by Git. This is not an `EXPO_PUBLIC_*` variable. Preserve EAS/native configuration and use the appropriate private build environment instead of committing provider files.
+
 Google Sign-In uses a native module, so **Expo Go cannot run it**. Without the
 module or without public client IDs the app simply hides "Continue with Google";
 email/password keeps working. All values below are public identifiers. Never

@@ -4,8 +4,7 @@ Tài liệu task được chia theo phần chịu trách nhiệm để dễ tìm
 
 - [`backend/`](backend/) chứa API, persistence, authorization và realtime phía
   server.
-- [`frontend/`](frontend/) chứa UI, client integration, responsive behavior và
-  realtime phía trình duyệt.
+- [`frontend/`](frontend/) chứa Web/native UI, client integration, responsive/accessibility behavior và client realtime.
 
 Các task records ghi lại phạm vi, quyết định và kết quả tại thời điểm thực hiện;
 không phải danh sách trạng thái release hiện tại. Xem [project overview](../project-overview.md)
@@ -19,8 +18,7 @@ chưa triển khai. Mục lục dưới đây liệt kê toàn bộ task documen
   trực tiếp ở thư mục gốc.
 - Đặt tài liệu trong `backend/` khi phần chịu trách nhiệm chính là API, domain
   rules, authorization, persistence, migration, mail hoặc server-side realtime.
-- Đặt tài liệu trong `frontend/` khi phần chịu trách nhiệm chính là UI, browser
-  behavior, responsive/accessibility, client state hoặc frontend realtime.
+- Đặt tài liệu trong `frontend/` khi phần chịu trách nhiệm chính là Web/native UI, browser/platform behavior, responsive/accessibility, client state hoặc client realtime.
 - Với task liên quan cả hai phía, đặt một task record tại nơi có phần triển khai
   chính và liên kết tài liệu phía còn lại nếu cần; không nhân bản cùng một record.
 - Dùng tên file kebab-case và cập nhật mục lục này cùng mọi liên kết khi tạo,
@@ -98,6 +96,10 @@ chưa triển khai. Mục lục dưới đây liệt kê toàn bộ task documen
 - [Activity integration with business mutations](backend/activity-integration.md)
 
 ## Frontend tasks
+
+- [MOB-51 Final documentation, safe cleanup and handoff](frontend/mob-51-final-documentation-cleanup.md)
+
+MOB-50's dedicated integrated native regression campaign was intentionally skipped by the project owner; it is not a completed task or a passing verification gate. See the [reconciled mobile status](../mobile/KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status).
 
 - [MOB-49 Auth, account and settings screen redesign](frontend/mob-49-auth-settings-redesign.md)
 - [MOB-48 Productivity and collaboration screens redesign](frontend/mob-48-productivity-screens-redesign.md)
