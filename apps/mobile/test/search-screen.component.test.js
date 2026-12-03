@@ -154,9 +154,7 @@ test('blank native Search has real type shortcuts, no network, no history or uns
     expect(
       env.requests.filter((r) => r.url.pathname === '/api/search'),
     ).toHaveLength(0);
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Cards' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Cards' }));
     expect(
       screen.getByRole('button', { name: 'Cards' }).props.accessibilityState
         .selected,
@@ -273,14 +271,10 @@ test('View all starts at page one, duplicate taps fetch one next page, and chang
     );
     await act(() => jest.advanceTimersByTimeAsync(250));
     await screen.findByRole('button', { name: 'Load more' });
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Load more' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
     await scrollList('search-scroll');
     await screen.findByText('Paged card 200');
-    expect(
-      screen.queryByRole('button', { name: 'Load more' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
     expect(
       env.requests.filter((r) => r.url.searchParams.get('page') === '2'),
     ).toHaveLength(1);
@@ -426,9 +420,7 @@ test('pagination failure keeps verified rows and explicit retry recovers without
     await fireEvent.press(screen.getByRole('button', { name: 'Cards' }));
     await enter('design');
     await screen.findByText('Loaded 0');
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Load more' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
     await screen.findByText(
       'Couldn’t load more results. Your loaded results are below.',
     );
@@ -646,9 +638,7 @@ test('shrinking page totals hide obsolete rows and reload from page one before d
     await fireEvent.press(screen.getByRole('button', { name: 'Cards' }));
     await enter('design');
     await screen.findByText('Obsolete 0');
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Load more' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
     await waitFor(() => expect(screen.queryByText('Obsolete 0')).toBeNull());
     await act(async () => finish(wire(results('cards'))));
     await screen.findByText('Design card');
@@ -685,9 +675,7 @@ test('a page cooldown cannot revive pre-blur rows without a new authorized read'
     await fireEvent.press(screen.getByRole('button', { name: 'Cards' }));
     await enter('design');
     await screen.findByText('Previous 0');
-    await fireEvent.press(
-      screen.getByRole('button', { name: 'Load more' }),
-    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Load more' }));
     await screen.findByRole('button', { name: 'Retry load more' });
     mockFocused = false;
     await env.rerender();

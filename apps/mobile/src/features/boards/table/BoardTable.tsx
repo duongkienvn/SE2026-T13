@@ -84,11 +84,7 @@ const TableRow = memo(function TableRow({
           },
         ]}
       >
-        <Text
-          style={[typography.strong, { color: c.text }]}
-        >
-          {card.title}
-        </Text>
+        <Text style={[typography.strong, { color: c.text }]}>{card.title}</Text>
         <Text style={[typography.caption, { color: c.textSecondary }]}>
           {`Column: ${column ?? 'Details unavailable'}`}
         </Text>

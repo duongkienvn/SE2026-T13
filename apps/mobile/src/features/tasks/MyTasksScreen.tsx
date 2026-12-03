@@ -179,8 +179,7 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
     setNotice('');
   };
   const toggleGroup = useCallback(
-    (g: string) =>
-      setCollapsed((prev) => ({ ...prev, [g]: !prev[g] })),
+    (g: string) => setCollapsed((prev) => ({ ...prev, [g]: !prev[g] })),
     [],
   );
   useEffect(() => {
@@ -362,7 +361,13 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
                     : 'Filter and sort tasks'
                 }
                 variant="secondary"
-                icon={<Icon name="filter" size={16} color={hasActiveFilters ? c.primary : c.textSecondary} />}
+                icon={
+                  <Icon
+                    name="filter"
+                    size={16}
+                    color={hasActiveFilters ? c.primary : c.textSecondary}
+                  />
+                }
                 onPress={() => setSheet(true)}
               />
             </View>
@@ -429,7 +434,11 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
             {usable && !!pages.length && (
               <Text
                 accessibilityLiveRegion="polite"
-                style={[typography.caption, typography.numeric, { color: c.textMuted }]}
+                style={[
+                  typography.caption,
+                  typography.numeric,
+                  { color: c.textMuted },
+                ]}
               >
                 {rows.length} loaded · {pages.at(-1)!.meta.total} total
               </Text>

@@ -279,15 +279,13 @@ test('explicit pagination loads 101 Cards without duplicate requests and resets 
     await screen.findByText('20 loaded · 101 total');
     for (let page = 2; page <= 6; page++) {
       await press('Load more');
-      await screen.findByText(
-        `${Math.min(page * 20, 101)} loaded · 101 total`,
-      );
+      await screen.findByText(`${Math.min(page * 20, 101)} loaded · 101 total`);
     }
-    expect(
-      screen.queryByRole('button', { name: 'Load more' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
     // All 101 rows are retained, but only about one page is mounted (P01).
-    expect(screen.getByRole('button', { name: 'No due date, 101 loaded' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'No due date, 101 loaded' }),
+    ).toBeTruthy();
     expect(
       screen.getAllByRole('button', { name: /^Open Task / }).length,
     ).toBeLessThanOrEqual(30);
@@ -326,7 +324,9 @@ test('a failed next page keeps earlier tasks and Retry loads that page once', as
     await press('Retry load more');
     // Row 21 is loaded but virtualized until scrolled near (P01).
     await screen.findByText('21 loaded · 21 total');
-    expect(screen.getByRole('button', { name: 'No due date, 21 loaded' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'No due date, 21 loaded' }),
+    ).toBeTruthy();
     expect(screen.getByText('Task 0')).toBeTruthy();
     await scrollList('my-tasks-scroll');
     await screen.findByText('Task 20');
@@ -527,9 +527,7 @@ test('an empty server result has real zero badges and offline state hides cached
   try {
     await screen.findByText('No assigned tasks match these filters.');
     expect(screen.getByRole('button', { name: 'All · 0' })).toBeTruthy();
-    expect(
-      screen.queryByRole('button', { name: 'Load more' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
   } finally {
     await env.dispose();
   }

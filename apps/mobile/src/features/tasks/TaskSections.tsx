@@ -33,9 +33,7 @@ function TaskRow({
 }) {
   const c = useTheme();
   const color = groupColor(task.group, c);
-  const due = task.dueDate
-    ? describeCardDate(task.dueDate, preferences)
-    : null;
+  const due = task.dueDate ? describeCardDate(task.dueDate, preferences) : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -52,10 +50,7 @@ function TaskRow({
       })}
     >
       <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
-        <Text
-          numberOfLines={2}
-          style={[typography.strong, { color: c.text }]}
-        >
+        <Text numberOfLines={2} style={[typography.strong, { color: c.text }]}>
           {task.title}
         </Text>
         <Text
@@ -140,7 +135,9 @@ function CollapsibleHeader({
       <Text style={[typography.section, { color, flex: 1 }]}>
         {groupLabels[group]}
       </Text>
-      <Text style={[typography.caption, typography.numeric, { color: c.textMuted }]}>
+      <Text
+        style={[typography.caption, typography.numeric, { color: c.textMuted }]}
+      >
         {count}
       </Text>
     </Pressable>
@@ -207,7 +204,10 @@ export function TaskSections({
       header={header}
       footer={footer}
       refreshControl={refreshControl}
-      contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl }}
+      contentContainerStyle={{
+        paddingHorizontal: spacing.lg,
+        paddingBottom: spacing.xl,
+      }}
     />
   );
 }

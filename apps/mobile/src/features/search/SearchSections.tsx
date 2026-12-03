@@ -117,7 +117,10 @@ export function SearchSections({
           header: (
             <Text
               accessibilityRole="header"
-              style={[typography.section, { color: c.textSecondary, paddingVertical: spacing.sm }]}
+              style={[
+                typography.section,
+                { color: c.textSecondary, paddingVertical: spacing.sm },
+              ]}
             >
               {searchLabels[group]} · {latest.total}
             </Text>
@@ -151,7 +154,10 @@ export function SearchSections({
       )}
       header={header}
       footer={footer}
-      contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl }}
+      contentContainerStyle={{
+        paddingHorizontal: spacing.lg,
+        paddingBottom: spacing.xl,
+      }}
     />
   );
 }
