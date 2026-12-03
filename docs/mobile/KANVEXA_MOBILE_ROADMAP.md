@@ -6,20 +6,47 @@
 > **Product:** Kanvexa Mobile (Android + iOS)\
 > **Repository:** [`duongkienvn/SE2026-T13`](https://github.com/duongkienvn/SE2026-T13)\
 > **Companion documents:** [`KANVEXA_MOBILE_DESIGN_SPEC.md`](./KANVEXA_MOBILE_DESIGN_SPEC.md), [`KANVEXA_MOBILE_ARCHITECTURE.md`](./KANVEXA_MOBILE_ARCHITECTURE.md)\
-> **State:** Proposed implementation plan; **no GitHub issues, branches, milestones, owners, or dates have been created/assigned**.\
+> **State:** Current closeout status below supersedes the preserved original planning catalog, especially its old MOB-42–47 release assignments.\
 > **Product decision:** **ONE complete mobile app. No separate MVP/Post-MVP plan, release tier, or artificial feature cut.** Phases below organize implementation and verification only.
 
 ---
 
+## Current implementation and closeout status
+
+Reconciled for MOB-51 against current source, task records and merged PRs. Implemented functionality, automated verification, native runtime evidence and release readiness are different claims. The [testing guide](testing.md#verification-boundaries-and-final-handoff) records the evidence boundary; [MOB-51's handoff record](../tasks/frontend/mob-51-final-documentation-cleanup.md) records closeout checks and remaining limitations.
+
+| Delivery area        | Actual implementation / evidence status                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P1 / MOB-01–07       | Expo workspace, native primitives/navigation, session/REST/Query/realtime foundations and test/build tooling implemented. Earlier APK/runtime evidence remains historical and build-specific.                                                                                                          |
+| P2 / MOB-08–14       | Auth/recovery, Google adapter, Home, Workspace and Board discovery/management implemented. Native Google provider verification still needs a configured compatible build.                                                                                                                              |
+| P3 / MOB-15–22       | Kanban/Columns/Card operations, detail/metadata/checklists/attachments and Table implemented. Private media/OS handoff evidence is platform-specific.                                                                                                                                                  |
+| P4 / MOB-23–28       | Membership/policies/invitations, comments/mentions, activity, presence and access-loss reconciliation implemented.                                                                                                                                                                                     |
+| P5 / MOB-29–36       | My Tasks, Search, Inbox/preferences, capability-gated push/quiet hours and Month/Week Calendar implemented; remote push requires provider/device setup.                                                                                                                                                |
+| P6 / MOB-37–41       | Profile/avatar/email change, preferences/security/connected accounts, account/Board exports and privacy/deletion/settings implemented.                                                                                                                                                                 |
+| Revised P7A / MOB-42 | [Native Runtime & Local Integration Verification #327](https://github.com/duongkienvn/SE2026-T13/issues/327) is closed. Its runtime scope replaced the old parity-matrix proposal; closure does not establish unexecuted native/provider checks. Retain its issue evidence and the later task records. |
+| Revised P7A / MOB-43 | [Account timezone and deadline reconciliation](../tasks/frontend/mob-43-deadline-reconciliation.md) implemented; F01/F02, not the original security-campaign title.                                                                                                                                    |
+| Revised P7A / MOB-44 | [Managed avatars and filter draft ownership](../tasks/frontend/mob-44-avatar-filter-drafts.md) implemented; F03/F04, not the original generic performance title.                                                                                                                                       |
+| Revised P7A / MOB-45 | [Bounded productivity lists and Calendar window fetching](../tasks/frontend/mob-45-productivity-calendar-performance.md) implemented; no full visual/device QA claim.                                                                                                                                  |
+| P7B / MOB-46         | [Quiet Precision foundation/handoff](MOB-46-DESIGN-SYSTEM.md), [record](../tasks/frontend/mob-46-design-system.md), [merged PR #339](https://github.com/duongkienvn/SE2026-T13/pull/339). Includes app-lifetime unread projection and retained native Android evidence.                                |
+| P7B / MOB-47         | [Core screens](../tasks/frontend/mob-47-core-screens-redesign.md), [merged PR #340](https://github.com/duongkienvn/SE2026-T13/pull/340). Card actions use an independent, normal-flow 48dp column.                                                                                                     |
+| P7B / MOB-48         | [Productivity/collaboration screens](../tasks/frontend/mob-48-productivity-screens-redesign.md), [merged PR #341](https://github.com/duongkienvn/SE2026-T13/pull/341). Independent Inbox Read/Open controls, non-collapsing filters, recovery controls and opening announcements are retained.         |
+| P7B / MOB-49         | [Auth/account/settings redesign](../tasks/frontend/mob-49-auth-settings-redesign.md), [merged PR #342](https://github.com/duongkienvn/SE2026-T13/pull/342). Existing feature/security behavior is preserved.                                                                                           |
+| MOB-50               | **Intentionally skipped by the project owner.** The dedicated integrated regression/accessibility/APK campaign was not executed and is not marked passed.                                                                                                                                              |
+| MOB-51 / #343        | Final documentation, minimal safe cleanup and handoff. No new functionality, deployment, signing or store submission; no substitute full native regression campaign.                                                                                                                                   |
+
+Feature implementation is represented in `apps/mobile/src/features/`, native routes and the [task index](../tasks/README.md). The original ten image groups remain historical references; [Quiet Precision](MOB-46-DESIGN-SYSTEM.md) governs current mobile styling. Android-first evidence is scoped to the tasks/builds that captured it; iOS/VoiceOver, spoken TalkBack and configured native Google/push/OS handoffs retain explicit gaps.
+
+**Historical catalog below:** preserve it for design/dependency context. Its original P7 and issue numbers describe an earlier proposal, not the revised delivered scope above. Store-release and full-regression criteria were not fulfilled merely by merging the redesign.
+
 ## 0. Read this first — binding decisions
 
 1. **Kanvexa Web defines business-feature parity.** Implement the mature Web system's actual capabilities on mobile; adapt the interaction model for touch. Do not rewrite or fork business logic into a second backend.
-2. **Approved mobile images + Design Spec define visual direction.** The ten approved screen groups, authentic Kanvexa K logo, four bottom tabs (Home / My Tasks / Boards / Inbox), light/purple aesthetic, native sheets and full-screen Card Detail are the UI baseline. Follow existing architecture's exception policy for illustrative elements unsupported by server.
+2. **Quiet Precision + Design Spec define current visual direction.** The [MOB-46 handoff](MOB-46-DESIGN-SYSTEM.md) supersedes the original light/purple studies. Preserve the authentic K logo, four tabs (Home / My Tasks / Boards / Inbox), native sheets, supported functionality and full-screen Card Detail. Historical images do not authorize unsupported controls.
 3. **Architecture defines engineering constraints.** React Native + Expo + TypeScript in `apps/mobile`; reuse existing NestJS API, Socket.IO and `@kanban/shared` after Metro validation; TanStack Query for authoritative server state and SecureStore for bearer credentials.
 4. **No invented product behavior.** A visually attractive mockup is not evidence of a backend field, endpoint, permission, notification category, 2FA implementation, session list or calendar event. Make the smallest explicit owner-reviewed visual adjustment or scoped contract addition needed for a working product.
-5. **Do not assign work yet.** Issue codes below are **planning identifiers**, not GitHub issue numbers. No assignee, calendar deadline, velocity estimate or forced parallel ownership is defined; allocation is intentionally deferred.
+5. **Use actual issue/task records.** The original catalog below retains planning identifiers and superseded assignments; use the reconciled status above for the delivered P7A/P7B scope. Do not create a second release backlog from those old titles.
 6. **Protect working Web/production.** No speculative schema changes, deployment edits, DNS changes, production load tests, production credential use, store submission or pushes/PRs without explicit authorization. A mobile issue must not redesign polished Web UI.
-7. **Functional completeness is the finish line.** All feature-parity items and release criteria must close before declaring Kanvexa Mobile complete. Completing an early phase does not imply a separate public MVP release.
+7. **Qualify completion claims.** Implemented feature scope and documentation closeout do not establish platform/provider verification or store readiness. The owner-skipped MOB-50 remains unexecuted; preserved historical release criteria must not be marked passed by inference.
 
 ### 0.1 Sources of truth and precedence
 
@@ -88,7 +115,7 @@ If a source contradicts a mockup, use a short **variance record** (`UI-xxx` / `A
 
 ---
 
-## 2. Phase map and issue catalog
+## 2. Historical phase map and issue catalog
 
 There are **7 implementation phases and 47 proposed issues**. Codes are stable planning keys; GitHub issue numbers can be assigned later. There is no team allocation or fixed schedule.
 
@@ -577,7 +604,7 @@ Do **not** silently classify a conditional mockup-only feature as already implem
 
 ---
 
-## 10. Phase 7 — Quality, Security, Performance & Android/iOS Release (MOB-42–47)
+## 10. Historical Phase 7 proposal — superseded MOB-42–47 assignments
 
 **Phase outcome:** A release candidate that matches Web functionality, approved mobile design, server access rules and real device behavior on Android/iOS. This is **not** an “optimization after MVP” phase: it is the mandatory finish of the single complete implementation plan.
 
@@ -751,7 +778,7 @@ For **every** screen/section, implement and test:
 
 ## 13. Issue index, prerequisite map and sensible integration boundaries
 
-### 13.1 Full issue index (planning IDs only)
+### 13.1 Historical issue index (original planning IDs and assignments)
 
 | ID     | Phase | Short title                             | Main prerequisites / integration gate        |
 | ------ | ----- | --------------------------------------- | -------------------------------------------- |
