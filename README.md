@@ -4,9 +4,7 @@
 
 # Kanvexa
 
-**Shared boards. Clear tasks. Real-time collaboration.**
-
-Kanvexa is an open-source collaborative Kanban web application for organizing personal and team work. Plan across Workspaces, manage detailed Cards in Kanban, Calendar and Table views, and keep everyone connected through live updates, comments and notifications.
+Kanvexa is an open-source collaborative Kanban application with a React Web client and an Expo/React Native client for Android and iOS. Both use the same NestJS API, PostgreSQL database and authorized realtime updates. Organize personal and team Workspaces, manage Cards in Kanban, Calendar and Table views, and collaborate through comments and notifications.
 
 **[Open Kanvexa →](https://kanvexa.tech)** · [Getting started](#getting-started) · [Documentation](#documentation)
 
@@ -15,40 +13,15 @@ Kanvexa is an open-source collaborative Kanban web application for organizing pe
 
 ## Features
 
-### Accounts and security
+- Email/password and Google authentication, verification/recovery, profile/avatar editing, account linking, verified credential changes and guarded account deletion.
+- Personal/team Workspaces, invitations and membership policies; separate Workspace `ADMIN`/`MEMBER` and Board `OWNER`/`MEMBER` permissions.
+- Board discovery, starred/recent Boards, backgrounds, visibility, membership, archive/restore and authorized Workspace moves.
+- Kanban, Calendar and Table views; Card descriptions, assignees, labels, checklists, dates, duplicate/archive/restore and private attachments. Web uses drag-and-drop; mobile provides native action flows.
+- Realtime hints and presence, comments/mentions, Board and Workspace activity, Home, My Tasks and global search.
+- Inbox/read controls, task reminders, notification preferences and capability-gated native push/quiet hours.
+- Light/dark/system appearance, date/time preferences, account JSON export and owner-authorized Board JSON/CSV export.
 
-- Email/password registration, email verification, password recovery and password changes.
-- Google sign-in and explicit account linking, profile editing and avatar uploads.
-- Verified email changes with fresh identity proof and session invalidation after credential changes.
-- Account deletion with reauthentication and ownership checks; shared work is retained with an anonymized author.
-
-### Workspaces and Boards
-
-- Personal and team Workspaces with Overview, Boards, Members, Guests, invitations and administrative settings.
-- Separate Workspace `ADMIN`/`MEMBER` and Board `OWNER`/`MEMBER` roles, with private and Workspace-visible Boards and read-only access where appropriate.
-- Board discovery with search, filters, sorting, pagination, starred Boards and recently viewed Boards.
-- Board backgrounds, settings, membership management, archive/restore and authorized moves between Workspaces.
-
-### Views and Cards
-
-- Kanban drag-and-drop, Calendar and Table views of the same Board data.
-- Card descriptions, multiple assignees, checklists, Board-scoped labels, start/due dates and computed due states.
-- Card filtering, direct links, duplication, archive and restore.
-- URL attachments and configurable private file uploads with image previews and download authorization.
-
-### Collaboration and productivity
-
-- Realtime Board updates, presence, comments, mentions, Board activity and Workspace activity.
-- Home Dashboard with assigned-work summaries, upcoming work, starred Boards and recent Boards.
-- My Tasks with search and filters, plus global search across accessible Boards and Cards.
-- In-app notifications, unread counts and read controls, with configurable task reminders and optional email delivery.
-
-### Settings and privacy
-
-- Light, dark and system appearance; time zone, date format and week-start preferences.
-- Account security, connected accounts, notification preferences and a keyboard-shortcut reference.
-- Account metadata export as JSON and owner-authorized Board exports as JSON or CSV.
-- Responsive desktop and mobile-browser layouts, keyboard navigation and accessible dialogs.
+The mobile feature phases and Quiet Precision redesign (MOB-46–49) are implemented. Native platform/provider verification remains partial. The owner intentionally skipped MOB-50's dedicated integrated regression campaign; documentation closeout does not establish store or production-release readiness. See the [mobile status](docs/mobile/KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status) and [verification limits](docs/mobile/testing.md#verification-boundaries-and-final-handoff).
 
 File storage, Google sign-in and email delivery depend on the self-hosted instance's configuration. The application does not require these providers for every workflow; see [environment configuration](#environment-configuration).
 
@@ -85,6 +58,7 @@ See the [design and implementation evidence index](docs/design/README.md) for sc
 | Area                        | Technologies                                                                                 |
 | --------------------------- | -------------------------------------------------------------------------------------------- |
 | Frontend                    | React 19, TypeScript 5, Vite 8, Tailwind CSS 4, React Router 7                               |
+| Native mobile               | Expo SDK 58, React Native 0.88, React 19, TypeScript 6, Expo Router, SecureStore             |
 | Client data and interaction | TanStack Query 5, dnd-kit, Socket.IO Client 4                                                |
 | Backend                     | NestJS 11, TypeORM 0.3, PostgreSQL 16, Socket.IO 4                                           |
 | Authentication              | JWT access tokens, Argon2id, Google Identity Services                                        |
@@ -98,7 +72,7 @@ Versions above describe the package/configuration families used in this reposito
 
 Kanvexa uses a NestJS modular monolith with PostgreSQL as the authority for persistent data. The React frontend uses REST for commands and queries, TanStack Query for server state, and Socket.IO for realtime hints and transient presence. The server enforces resource authorization and archived/read-only rules for both REST and socket access. Business mutations commit before events are published; reconnecting clients resynchronize through REST.
 
-`apps/frontend` owns browser UI and session-scoped caches. `apps/backend` owns business rules, entities, migrations and authorization. `packages/shared` contains cross-application contracts, types and event names, without backend entities or services. Caddy serves the built frontend and proxies REST and Socket.IO on the same HTTPS origin. Private object storage is optional.
+`apps/frontend` and `apps/mobile` own separate browser/native UI and session-scoped caches. `apps/backend` owns business rules, entities, migrations, authorization and configurable background workers. `packages/shared` contains cross-application contracts, types and event names, without backend entities or services. Caddy serves Web and proxies REST and Socket.IO on the same HTTPS origin. Private object storage is optional; there is no Redis/cache service or separate mobile backend.
 
 Read the [system architecture](docs/architecture/system-architecture.md), [frontend architecture](docs/architecture/frontend-architecture.md), [backend architecture](docs/architecture/backend-architecture.md) and [database design](docs/architecture/database-design.md) for details.
 
@@ -108,7 +82,7 @@ Read the [system architecture](docs/architecture/system-architecture.md), [front
 apps/
 ├── frontend/       React app, browser fixtures and frontend tests
 ├── backend/        NestJS API, realtime, migrations and integration tests
-└── mobile/         Expo/React Native branded bootstrap (MOB-01)
+└── mobile/         Expo/React Native app, native integrations and tests
 packages/
 └── shared/         Shared contracts, types, enums and event names
 docs/
@@ -126,7 +100,7 @@ scripts/           Deployment validation and development verification tools
 
 ### Prerequisites
 
-- Node.js **22.13.0 or later** and pnpm **10.18.3**.
+- Node.js **22 LTS, at least 22.13.0**, and pnpm **10.18.3**. Other Node majors must satisfy every workspace's `engines`; mobile has a narrower supported range than the root package.
 - Docker Engine or Docker Desktop with Docker Compose v2 for local PostgreSQL.
 - Git.
 
@@ -165,14 +139,13 @@ Development Compose runs PostgreSQL only; Node runs the frontend and backend on 
 | API documentation             | <http://localhost:3000/api-docs> when Swagger is enabled              |
 | Liveness / database readiness | <http://localhost:3000/health> / <http://localhost:3000/health/ready> |
 
-### Mobile foundation
+### Native mobile
 
-The separate Expo app in `apps/mobile` currently renders a branded bootstrap
-screen. From the repository root, run `pnpm dev:mobile` or
-`pnpm dev:mobile:android`. See the [Windows/Android setup guide](docs/mobile/development.md)
-for Expo Go, native tooling, shared-package builds and the dependency matrix.
-Root `pnpm dev` continues to start only Web and backend; root `pnpm build` checks
-mobile types without compiling a native binary.
+Copy `apps/mobile/.env.example` to `apps/mobile/.env` and choose an authorized local API. Android emulators reach the host through `http://10.0.2.2:3000/api`; physical devices need a reachable LAN address or `adb reverse`. Socket.IO derives its origin from that API URL. Public `EXPO_PUBLIC_*` values are embedded in the app and must contain no secrets.
+
+Run `pnpm dev:mobile` or `pnpm dev:mobile:android`. Home, My Tasks, Boards and Inbox are native tabs; supporting screens use stacks and sheets. [Quiet Precision](docs/mobile/MOB-46-DESIGN-SYSTEM.md) governs mobile styling. See the [mobile README](apps/mobile/README.md), [setup guide](docs/mobile/development.md) and [APK/testing guide](docs/mobile/testing.md). Expo Go supports many flows; native Google sign-in and remote push require a suitably configured native build.
+
+Root `pnpm dev` starts Web/backend. Root `pnpm build` also typechecks mobile and exports/verifies its Android JavaScript bundle. Native APK/iOS compilation, signing and store submission are separate operations.
 
 ### Environment configuration
 
@@ -198,19 +171,21 @@ The example uses in-memory avatar storage, which is cleared on restart, and disa
 
 Run commands from the repository root:
 
-| Command                                       | Purpose                                                       |
-| --------------------------------------------- | ------------------------------------------------------------- |
-| `pnpm dev`                                    | Build shared contracts and start both development servers.    |
-| `pnpm dev:frontend` / `pnpm dev:backend`      | Build shared contracts and start one application.             |
-| `pnpm lint`                                   | Run ESLint across application and shared code.                |
-| `pnpm test`                                   | Build shared contracts and run default workspace tests.       |
-| `pnpm build`                                  | Build shared, backend and frontend packages.                  |
-| `pnpm format:check`                           | Check repository formatting without modifying files.          |
-| `pnpm --filter @kanban/frontend test`         | Run frontend Vitest tests.                                    |
-| `pnpm --filter @kanban/backend test:unit`     | Run backend unit tests.                                       |
-| `pnpm --filter @kanban/backend test:e2e`      | Run backend HTTP/Socket.IO E2E tests.                         |
-| `pnpm --filter @kanban/backend test:database` | Run the database foundation and migration integration checks. |
-| `pnpm test:infra`                             | Check deployment configuration and CI/CD contracts.           |
+| Command                                       | Purpose                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                                    | Build shared contracts and start both development servers.       |
+| `pnpm dev:frontend` / `pnpm dev:backend`      | Build shared contracts and start one application.                |
+| `pnpm lint`                                   | Run ESLint across application and shared code.                   |
+| `pnpm test`                                   | Build shared contracts and run default workspace tests.          |
+| `pnpm build`                                  | Build all workspaces, including mobile typecheck/Android export. |
+| `pnpm test:mobile`                            | Build shared and run all mobile Node/component tests.            |
+| `pnpm bundle:mobile`                          | Build shared and export/verify the Android JS bundle.            |
+| `pnpm format:check`                           | Check repository formatting without modifying files.             |
+| `pnpm --filter @kanban/frontend test`         | Run frontend Vitest tests.                                       |
+| `pnpm --filter @kanban/backend test:unit`     | Run backend unit tests.                                          |
+| `pnpm --filter @kanban/backend test:e2e`      | Run backend HTTP/Socket.IO E2E tests.                            |
+| `pnpm --filter @kanban/backend test:database` | Run the database foundation and migration integration checks.    |
+| `pnpm test:infra`                             | Check deployment configuration and CI/CD contracts.              |
 
 The default test command does not run the separate PostgreSQL integration scripts. Some suites own disposable Docker containers; others require an explicitly designated test server and create temporary databases. Check the selected script's prerequisites and cleanup before running it. Use the [backend developer guide](docs/architecture/backend-developer-guide.md) and [task records](docs/tasks/README.md) for domain-specific commands. Never use production as a test target.
 
@@ -230,6 +205,7 @@ Follow the [production deployment runbook](docs/deployment/production.md) and [C
 - [Frontend architecture](docs/architecture/frontend-architecture.md) and [backend architecture](docs/architecture/backend-architecture.md): implementation conventions.
 - [Database design](docs/architecture/database-design.md): core relationships and schema extensions.
 - [Design index](docs/design/README.md): branding, approved references and implementation evidence.
+- [Mobile architecture](docs/mobile/KANVEXA_MOBILE_ARCHITECTURE.md) and [roadmap/status](docs/mobile/KANVEXA_MOBILE_ROADMAP.md): native boundaries, implementation history and remaining verification gaps.
 - [Task index](docs/tasks/README.md): feature contracts, decisions and historical verification records.
 
 ## Contributing

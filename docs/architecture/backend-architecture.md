@@ -8,6 +8,14 @@ Backend Kanvexa là NestJS modular monolith, xử lý business logic, authentica
 
 Backend không phải là nơi lưu trữ UI state; backend là source of truth cho dữ liệu nghiệp vụ và các thay đổi trạng thái board.
 
+## Current client and worker boundaries
+
+Web (`apps/frontend`) and native (`apps/mobile`) share this API, PostgreSQL schema, authorization and post-commit publication boundary. There is no mobile-specific database or Redis service. `src/api/push/` is also implemented and integrated through the notification modules. Native requests preserve Board/Workspace capability checks, archived rules and response allowlists.
+
+`TaskNotificationWorker` runs inside NestJS when `TASK_NOTIFICATION_JOBS_ENABLED` is enabled; its scanner/dispatcher use PostgreSQL-backed state and bounded batches. Task email additionally requires `TASK_NOTIFICATION_EMAIL_ENABLED` and configured mail delivery. `PushWorker` is separately gated by `PUSH_NOTIFICATIONS_ENABLED` and provider configuration; it drains delivery work and releases owned leases on shutdown. These workers do not require an external queue daemon. See [system architecture](system-architecture.md#background-processing-and-notification-delivery) and [production configuration](../deployment/production.md).
+
+Fixed-expiry JWTs, server-side credential-version invalidation, REST authorization and socket receive-grant revocation apply to both clients. There is no refresh-token endpoint. Notifications/read state remain authoritative in PostgreSQL; delivery failures and missed hints require reconciliation.
+
 ---
 
 ## 2. Feature-Based Modular Architecture

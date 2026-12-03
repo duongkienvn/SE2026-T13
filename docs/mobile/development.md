@@ -1,7 +1,6 @@
 # Kanvexa Mobile development — Windows and Android
 
-This guide describes the current mobile foundation. Navigation, session and REST/Query infrastructure now exist; feature screens remain separately scoped. See the
-[MOB-01 record](../tasks/frontend/mob-01-expo-foundation.md) for verification evidence.
+This guide describes the implemented Expo client and local development environment. Feature screens, session/REST/Query/realtime infrastructure and the Quiet Precision redesign are present. See the [mobile README](../../apps/mobile/README.md), [current roadmap/status](KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status) and [verification boundaries](testing.md#verification-boundaries-and-final-handoff). Individual task records retain their original evidence dates and limits.
 
 ## Pinned foundation
 
@@ -43,11 +42,11 @@ Copy-Item apps/mobile/.env.example apps/mobile/.env
 pnpm dev:mobile
 ```
 
-The environment file is optional for MOB-01. Since MOB-05 the session reads
+The public environment file configures the API target. The session reads
 `EXPO_PUBLIC_API_BASE_URL` to verify a stored login with `GET /users/me`; it
 sends nothing when no credential is stored. Non-HTTPS URLs are accepted only for
 loopback, `10.0.2.2` and private-LAN hosts in development builds
-([session guide](session.md)). `EXPO_PUBLIC_SOCKET_URL` is still unused. These values will be embedded in client code when used.
+([session guide](session.md)). Socket.IO derives its origin from `EXPO_PUBLIC_API_BASE_URL`; no separate `EXPO_PUBLIC_SOCKET_URL` is consumed. These public values are embedded in client code.
 Never put JWTs, passwords, server keys, signing credentials or other secrets there.
 
 ## Android emulator on Windows
@@ -101,7 +100,7 @@ also share a trusted LAN: run `pnpm dev:mobile` and scan Metro's QR code. Allow
 Node/Metro on the Windows private-network firewall (normally port **8081**). Avoid
 guest Wi-Fi client isolation/VPN routes that prevent phone-to-computer traffic.
 
-| Target                                   | Future API base URL             | Meaning                                                                         |
+| Target                                   | API base URL                    | Meaning                                                                         |
 | ---------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------- |
 | Android Studio emulator                  | `http://10.0.2.2:3000/api`      | Android emulator's alias for the host PC                                        |
 | Physical phone on LAN                    | `http://<PC-LAN-IPv4>:3000/api` | Use your PC's actual private IPv4; backend must listen on a reachable interface |
@@ -112,6 +111,14 @@ The corresponding socket URL omits `/api`. `localhost` on a phone refers to that
 phone. Metro's **8081** URL is separate from backend **3000**. A Metro tunnel does
 not expose the backend. Use local/staging services; no production endpoint or
 account is needed. MOB-04 owns networking and native cleartext/TLS behavior.
+
+## Disposable local backend
+
+For controlled mobile development, run `pnpm --filter @kanban/mobile dev:backend:local` from the root in a separate terminal. It builds shared/backend, starts an owned disposable PostgreSQL 16 Docker container, applies migrations to that temporary database and starts the API on port 3000 (override only with `MOBILE_LOCAL_API_PORT`). Docker must be available. Stop it with Ctrl+C so it can close the API and remove its owned temporary resources.
+
+The helper uses an isolated working directory and generated local credentials rather than reading provider secrets from the root `.env`. Mail is fake, media storage is in memory and remote reminder/push delivery is disabled. Data is temporary; it is not a persistent development or production service. Email verification/recovery needs the appropriate controlled mail transport; the helper does not provide a public fake-mail inbox or bypass account security.
+
+Alternatively use the root README's persistent local PostgreSQL/backend workflow. Native WebSocket connections need their validated endpoint Origin allowed in `CORS_ORIGINS` (for example `http://10.0.2.2:3000` for the emulator); the disposable helper includes that local origin. Keep production allowlists separate. See [the helper source](../../apps/mobile/scripts/local-backend.mjs) and [network guide](network.md).
 
 ## Commands and workspace boundaries
 
@@ -124,7 +131,7 @@ Run these from the repository root:
 | `pnpm dev:mobile:android`                                      | Build shared, open Android Expo Go                                                 |
 | `pnpm dev:mobile:ios`                                          | Build shared, open iOS simulator; macOS only                                       |
 | `pnpm --filter @kanban/mobile typecheck`                       | Check native routes, config and shared type fixture; build shared first            |
-| `pnpm test:mobile`                                             | Build shared, run real Metro shared-import smoke tests                             |
+| `pnpm test:mobile`                                             | Build shared, run all mobile Node/Metro and Jest component tests                   |
 | `pnpm bundle:mobile`                                           | Build shared, export Android production JS/Hermes bundle to ignored `dist/android` |
 | `pnpm --filter @kanban/mobile bundle:development`              | Export Android development JS to ignored `dist/development`; build shared first    |
 | `pnpm --filter @kanban/mobile bundle:ios`                      | Export iOS JS/Hermes bundle; does not compile/sign an iOS app                      |
@@ -177,6 +184,8 @@ pnpm --filter @kanban/mobile dev --clear
 ```
 
 ## Native Google Sign-In setup (MOB-09)
+
+`app.config.ts` also accepts optional build-time `GOOGLE_SERVICES_JSON`, a path to the Android provider file. Supply that file privately for an authorized configured native build; the conventional local `apps/mobile/google-services.json` path is ignored by Git. This is not an `EXPO_PUBLIC_*` variable. Preserve EAS/native configuration and use the appropriate private build environment instead of committing provider files.
 
 Google Sign-In uses a native module, so **Expo Go cannot run it**. Without the
 module or without public client IDs the app simply hides "Continue with Google";

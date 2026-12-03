@@ -10,7 +10,7 @@
 
 ---
 
-> **Visual direction superseded:** The owner-approved [Quiet Precision design system](MOB-46-DESIGN-SYSTEM.md) now governs shared colors, typography, density, icons, surfaces and navigation presentation. Original images below remain historical composition/interaction references. Security, supported functionality, official logo and the four-tab structure remain binding. MOB-47–49 own downstream screen composition migrations.
+> **Visual direction superseded:** The owner-approved [Quiet Precision design system](MOB-46-DESIGN-SYSTEM.md) governs shared colors, typography, density, icons, surfaces and navigation presentation. MOB-46–49's foundation and downstream screen compositions are implemented. Original images below remain historical composition/interaction references, not current screenshots. Security, supported functionality, official logo and the four-tab structure remain binding. See [current status](KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status) and [verification limits](testing.md#verification-boundaries-and-final-handoff); MOB-50 was intentionally skipped and does not count as passed.
 
 ## 0. How to use this document
 

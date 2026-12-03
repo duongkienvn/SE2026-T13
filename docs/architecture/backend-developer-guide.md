@@ -2,6 +2,14 @@
 
 Business code belongs in `apps/backend/src/api/<feature>/`. Each feature owns its request and response DTOs, controller, service, module, entities, and any repository/query code it needs. Authentication is a separate feature and uses the `User` entity owned by `users`. Database options and migrations remain in `src/database/`; the schema contract remains [database-design.md](database-design.md).
 
+## Local commands and configuration
+
+From the repository root, use Node compatible with the workspace engines and pnpm 10.18.3, `pnpm install --frozen-lockfile`, and copy `.env.example` to `.env`. Supply a private random `JWT_SECRET` of at least 32 bytes. Development Compose starts PostgreSQL only (`docker compose up -d postgres`), normally exposed on host port 5433. The API defaults to port 3000 and `/api`; health routes stay outside that prefix.
+
+Confirm `DATABASE_*` points to the intended local server, then run `pnpm --filter @kanban/shared build` and `pnpm --filter @kanban/backend migration:run`. `synchronize` and `migrationsRun` remain false. `pnpm dev:backend` builds shared and starts Nest; `pnpm --filter @kanban/backend build` compiles it, and `pnpm --filter @kanban/backend start` runs the compiled server. The backend resolves the root `.env` through its workspace working directory.
+
+`pnpm --filter @kanban/backend test` runs unit and mocked HTTP/realtime tests. Separate `test:*:database` scripts require their documented disposable/test PostgreSQL prerequisites; inspect creation/cleanup before use. They are not included in root `pnpm test`. Never substitute production. See [local setup](../../README.md#getting-started), [verification workflow](../../.agents/skills/kanvexa-verification/SKILL.md) and [production operations](../deployment/production.md).
+
 ## Request DTOs and validation
 
 Use the field decorators in `src/decorators/field.decorators.ts` for common validation, transformation and Swagger metadata. Optional means the field may be absent. It does **not** permit `null` unless `nullable: true` is set. Date fields keep an ISO timestamp with timezone as a string. Numeric and boolean transforms reject ambiguous strings.
@@ -47,7 +55,7 @@ getOne(@Param('id', ParseUUIDPipe) id: string) {
 }
 ```
 
-The example is documentation only; it does not create a business endpoint. Swagger helpers document the real JSON envelope. `ApiPaginated(ItemDto)` documents offset pages, `ApiPaginated(ItemDto, { cursor: true })` documents cursor pages, and `ApiBearerToken()` adds OpenAPI security metadata. It does not enforce authentication. Auth must add a real guard in its own issue.
+The example is documentation only; it does not create a business endpoint. Swagger helpers document the real JSON envelope. `ApiPaginated(ItemDto)` documents offset pages, `ApiPaginated(ItemDto, { cursor: true })` documents cursor pages, and `ApiBearerToken()` adds OpenAPI security metadata. Apply the existing JWT guard and resource authorization for protected endpoints; Swagger metadata alone does not enforce either.
 
 Throw `new ApplicationException(HttpStatus.NOT_FOUND, 'EXAMPLE_NOT_FOUND', 'Example not found')` for expected public errors. Codes use uppercase snake case; optional details are string arrays. Unexpected errors and unmapped SQL failures are sanitized by the global filter. SQLSTATE `23505` and `23503` map to conflict responses.
 
