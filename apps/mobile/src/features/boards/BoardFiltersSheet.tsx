@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   BottomSheet,
   Button,
   FilterChip,
+  Icon,
   PreferenceSwitch,
   SearchField,
   TextField,
+  radius,
+  sizes,
   spacing,
   typography,
   useTheme,
@@ -64,11 +67,34 @@ function FilterCatalog({
   const denied = query.data?.pages.some((page) => page === null);
   return (
     <View style={{ gap: spacing.sm }}>
-      <Button
-        label={selected.length ? `${title} (${selected.length})` : title}
-        variant="secondary"
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          selected.length ? `${title} (${selected.length})` : title
+        }
+        accessibilityState={{ expanded: open }}
         onPress={onToggle}
-      />
+        style={({ pressed }) => [
+          styles.disclosure,
+          {
+            backgroundColor: pressed ? c.pressed : c.surfaceSoft,
+          },
+        ]}
+      >
+        <Text style={[typography.strong, { color: c.text, flex: 1 }]}>
+          {title}
+        </Text>
+        {selected.length > 0 && (
+          <Text style={[typography.caption, { color: c.primaryPressed }]}>
+            {selected.length} selected
+          </Text>
+        )}
+        <Icon
+          name={open ? 'chevron-down' : 'chevron-right'}
+          size={sizes.iconSmall}
+          color={c.textMuted}
+        />
+      </Pressable>
       {open && (
         <>
           {items.length > 0 && !denied && (
@@ -276,7 +302,12 @@ export function BoardFiltersSheet({
       />
       {columns && (
         <>
-          <Text style={[typography.strong, { color: c.text }]}>Column</Text>
+          <Text
+            accessibilityRole="header"
+            style={[typography.section, { color: c.text }]}
+          >
+            Column
+          </Text>
           <View style={row}>
             <FilterChip
               label="All columns"
@@ -294,7 +325,12 @@ export function BoardFiltersSheet({
           </View>
         </>
       )}
-      <Text style={[typography.strong, { color: c.text }]}>Due date</Text>
+      <Text
+        accessibilityRole="header"
+        style={[typography.section, { color: c.text }]}
+      >
+        Due date
+      </Text>
       <View style={row}>
         <FilterChip
           label="Any time"
@@ -342,7 +378,12 @@ export function BoardFiltersSheet({
       )}
       {!calendar && (
         <>
-          <Text style={[typography.strong, { color: c.text }]}>Sort by</Text>
+          <Text
+            accessibilityRole="header"
+            style={[typography.section, { color: c.text }]}
+          >
+            Sort by
+          </Text>
           <View style={row}>
             <FilterChip
               label="Default order"
@@ -382,3 +423,14 @@ export function BoardFiltersSheet({
     </BottomSheet>
   );
 }
+
+const styles = StyleSheet.create({
+  disclosure: {
+    minHeight: sizes.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.control,
+  },
+});

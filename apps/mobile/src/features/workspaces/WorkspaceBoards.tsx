@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { View, Text } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { SessionIdentity } from '../../infrastructure/api/session-client';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
 import { queryKeys } from '../../infrastructure/query/keys';
@@ -9,20 +9,25 @@ import type { ResourceId } from '../../navigation/routes';
 import {
   Button,
   Chip,
-  EmptyState,
   ErrorState,
+  Icon,
   ListRow,
   SearchField,
   Skeleton,
   Surface,
+  sizes,
   spacing,
-  typography,
   useTheme,
 } from '../../ui';
 import { BoardArtwork } from '../home/BoardArtwork';
 import { BoardStar } from '../boards/BoardStar';
 import { BoardEditor } from '../boards/BoardEditor';
 import { BoardRowActions } from '../boards/BoardRowActions';
+import {
+  BoardGroup,
+  BoardNote,
+  BoardSectionHeading,
+} from '../boards/BoardGroup';
 import { workspaceBoardOptions } from './queries';
 import {
   canRetryWorkspace,
@@ -97,45 +102,51 @@ export function WorkspaceBoards({
       void query.fetchNextPage({ cancelRefetch: false });
     else void query.refetch({ cancelRefetch: false });
   };
+  const sorts = [
+    ['updatedAt', 'Updated'],
+    ['createdAt', 'Created'],
+    ['name', 'Name'],
+    ['recent', 'Recent'],
+  ] as const;
   return (
-    <View style={{ gap: spacing.md }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: spacing.sm,
-        }}
-      >
-        <Text
-          accessibilityRole="header"
-          style={[typography.section, { color: c.text }]}
-        >
-          All boards
-        </Text>
-        {onCreateBoard && (
-          <Button
-            label="Create board"
-            variant="secondary"
-            disabled={!active || !online}
-            onPress={onCreateBoard}
+    <View style={{ gap: spacing.sm }}>
+      <BoardSectionHeading
+        title="All boards"
+        icon="boards"
+        action={
+          onCreateBoard && (
+            <Button
+              label="Create board"
+              variant="secondary"
+              icon={<Icon name="plus" size={sizes.iconSmall} />}
+              disabled={!active || !online}
+              onPress={onCreateBoard}
+            />
+          )
+        }
+      />
+      <View style={styles.searchLine}>
+        <View style={styles.search}>
+          <SearchField
+            label="Search boards"
+            value={search}
+            maxLength={120}
+            onChangeText={(search) => change({ search })}
+            onSubmitEditing={() => change({ submittedSearch: search.trim() })}
           />
-        )}
+        </View>
+        <Button
+          label="Apply board search"
+          variant="icon"
+          icon={<Icon name="search" />}
+          onPress={() => change({ submittedSearch: search.trim() })}
+        />
       </View>
-      <SearchField
-        label="Search boards"
-        value={search}
-        maxLength={120}
-        onChangeText={(search) => change({ search })}
-        onSubmitEditing={() => change({ submittedSearch: search.trim() })}
-      />
-      <Button
-        label="Apply board search"
-        variant="secondary"
-        onPress={() => change({ submittedSearch: search.trim() })}
-      />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.filters}
+      >
         <Chip
           label="Active"
           selected={status === 'active'}
@@ -146,22 +157,21 @@ export function WorkspaceBoards({
           selected={status === 'archived'}
           onPress={() => change({ status: 'archived' })}
         />
-        {(
-          [
-            ['updatedAt', 'Updated'],
-            ['createdAt', 'Created'],
-            ['name', 'Name'],
-            ['recent', 'Recent'],
-          ] as const
-        ).map(([value, label]) => (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={[styles.divider, { backgroundColor: c.border }]}
+        />
+        {sorts.map(([value, label]) => (
           <Chip
             key={value}
-            label={`Sort by ${label.toLowerCase()}`}
+            label={label}
+            accessibilityLabel={`Sort by ${label.toLowerCase()}`}
             selected={sort === value}
             onPress={() => change({ sort: value })}
           />
         ))}
-      </View>
+      </ScrollView>
       {query.hasPreviousPage && (
         <Button
           label="Load previous boards"
@@ -170,50 +180,56 @@ export function WorkspaceBoards({
           onPress={() => void query.fetchPreviousPage({ cancelRefetch: false })}
         />
       )}
-      {query.isPending &&
-        online &&
-        !query.isPaused &&
-        [0, 1, 2].map((index) => (
-          <Surface key={index}>
-            <Skeleton
-              height={40}
-              label={index === 0 ? 'Loading boards' : 'Loading'}
-            />
-          </Surface>
-        ))}
-      {query.data && boards.length === 0 && !query.isError && (
-        <Surface>
-          <EmptyState
-            title={
-              submittedSearch
-                ? 'No boards match your search'
-                : status === 'archived'
-                  ? 'No archived boards'
-                  : 'No boards in this workspace'
-            }
-          />
-        </Surface>
+      {query.isPending && online && !query.isPaused && (
+        <BoardGroup>
+          {[0, 1, 2].map((index) => (
+            <View key={index} style={styles.skeleton}>
+              <Skeleton
+                height={36}
+                label={index === 0 ? 'Loading boards' : 'Loading'}
+              />
+            </View>
+          ))}
+        </BoardGroup>
       )}
-      {boards.map((board) => {
-        const count = board.memberCount;
-        const meta = [
-          board.isArchived ? 'Archived · Read only' : '',
-          count === null
-            ? ''
-            : `${count} ${count === 1 ? 'member' : 'members'}`,
-        ]
-          .filter(Boolean)
-          .join(' · ');
-        return (
-          <Surface key={board.id}>
+      {query.data && boards.length === 0 && !query.isError && (
+        <BoardNote
+          text={
+            submittedSearch
+              ? 'No boards match your search'
+              : status === 'archived'
+                ? 'No archived boards'
+                : 'No boards in this workspace'
+          }
+        />
+      )}
+      <BoardGroup>
+        {boards.map((board) => {
+          const count = board.memberCount;
+          const meta = [
+            board.isArchived ? 'Archived · Read only' : '',
+            count === null
+              ? ''
+              : `${count} ${count === 1 ? 'member' : 'members'}`,
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          return (
             <ListRow
+              key={board.id}
               disabled={!active || !online}
               title={board.name}
               subtitle={meta || undefined}
               accessibilityLabel={`Open board ${board.name}${meta ? ', ' + meta : ''}`}
-              leading={<BoardArtwork preset={board.backgroundPreset} />}
+              leading={
+                <BoardArtwork
+                  preset={board.backgroundPreset}
+                  width={36}
+                  height={36}
+                />
+              }
               trailing={
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={styles.trailing}>
                   {board.isStarred === undefined ? null : (
                     <BoardStar
                       identity={identity}
@@ -243,9 +259,9 @@ export function WorkspaceBoards({
                   onBoard(board.id);
               }}
             />
-          </Surface>
-        );
-      })}
+          );
+        })}
+      </BoardGroup>
       {editing && (
         <BoardEditor
           identity={identity}
@@ -292,3 +308,12 @@ export function WorkspaceBoards({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  searchLine: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  search: { flex: 1, minWidth: 0 },
+  filters: { gap: spacing.xs, alignItems: 'center', paddingVertical: 2 },
+  divider: { width: 1, height: spacing.xl, marginHorizontal: spacing.xs },
+  trailing: { flexDirection: 'row', alignItems: 'center' },
+  skeleton: { paddingVertical: spacing.sm },
+});

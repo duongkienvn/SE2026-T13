@@ -3,6 +3,7 @@ import { WorkspaceType } from '@kanban/shared';
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useState, type RefObject } from 'react';
 import { Switch, Text, View } from 'react-native';
+import { BoardGroup } from '../../boards/BoardGroup';
 import { useMobileData } from '../../../infrastructure/query/DataProvider';
 import { useRealtime } from '../../../infrastructure/realtime/RealtimeProvider';
 import {
@@ -10,7 +11,7 @@ import {
   ConfirmDialog,
   ErrorState,
   LoadingState,
-  Surface,
+  sizes,
   spacing,
   typography,
   useTheme,
@@ -131,45 +132,48 @@ export function PoliciesScreen({
           Workspace policies are read-only for your role.
         </Text>
       )}
-      {policyFields.map((field) => {
-        const { label, hint } = fields[field];
-        const fixed = personal && field === 'boardCreationAdminOnly';
-        return (
-          <Surface key={field}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.md,
-              }}
-            >
-              <Text style={[typography.strong, { color: c.text, flex: 1 }]}>
-                {label}
-              </Text>
-              <Switch
-                accessibilityLabel={label}
-                accessibilityHint={hint}
-                value={
-                  canWrite ? (draft[field] ?? policy[field]) : policy[field]
-                }
-                disabled={blocked || !canWrite || fixed}
-                trackColor={{ false: c.controlBorder, true: c.primary }}
-                onValueChange={(value) => {
-                  setSaved(false);
-                  action.clearError();
-                  const next = { ...draft };
-                  if (value === policy[field]) delete next[field];
-                  else next[field] = value;
-                  update(next);
+      <BoardGroup>
+        {policyFields.map((field) => {
+          const { label, hint } = fields[field];
+          const fixed = personal && field === 'boardCreationAdminOnly';
+          return (
+            <View key={field} style={{ paddingVertical: spacing.sm }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: spacing.md,
+                  minHeight: sizes.touch,
                 }}
-              />
+              >
+                <Text style={[typography.body, { color: c.text, flex: 1 }]}>
+                  {label}
+                </Text>
+                <Switch
+                  accessibilityLabel={label}
+                  accessibilityHint={hint}
+                  value={
+                    canWrite ? (draft[field] ?? policy[field]) : policy[field]
+                  }
+                  disabled={blocked || !canWrite || fixed}
+                  trackColor={{ false: c.controlBorder, true: c.primary }}
+                  onValueChange={(value) => {
+                    setSaved(false);
+                    action.clearError();
+                    const next = { ...draft };
+                    if (value === policy[field]) delete next[field];
+                    else next[field] = value;
+                    update(next);
+                  }}
+                />
+              </View>
+              <Text style={[typography.caption, { color: c.textSecondary }]}>
+                {fixed ? 'This setting applies to Team Workspaces.' : hint}
+              </Text>
             </View>
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
-              {fixed ? 'This setting applies to Team Workspaces.' : hint}
-            </Text>
-          </Surface>
-        );
-      })}
+          );
+        })}
+      </BoardGroup>
       {saved && (
         <Text
           accessibilityLiveRegion="polite"

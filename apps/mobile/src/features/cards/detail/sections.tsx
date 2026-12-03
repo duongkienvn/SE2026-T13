@@ -7,7 +7,15 @@ import { Text, View } from 'react-native';
 import type { SessionIdentity } from '../../../infrastructure/api/session-client';
 import type { KanbanBoard } from '../../boards/kanban-api';
 import type { Card } from '../decoder';
-import { Button, spacing, typography, useTheme } from '../../../ui';
+import {
+  Button,
+  Icon,
+  sizes,
+  spacing,
+  typography,
+  useTheme,
+  type IconName,
+} from '../../../ui';
 
 export type CardDetailContext = {
   boardId: string;
@@ -49,6 +57,38 @@ class SectionBoundary extends Component<
   }
 }
 
+/** One heading treatment for every Card Detail section. */
+export function CardSectionTitle({
+  title,
+  icon,
+  flex = true,
+}: {
+  title: string;
+  icon?: IconName;
+  flex?: boolean;
+}) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.sm,
+        flex: flex ? 1 : undefined,
+        minWidth: 0,
+      }}
+    >
+      {icon && <Icon name={icon} size={sizes.iconSmall} color={c.textMuted} />}
+      <Text
+        accessibilityRole="header"
+        style={[typography.section, { color: c.text, flexShrink: 1 }]}
+      >
+        {title}
+      </Text>
+    </View>
+  );
+}
+
 export function CardSectionFrame({
   title,
   children,
@@ -56,15 +96,9 @@ export function CardSectionFrame({
   title: string;
   children: ReactNode;
 }) {
-  const c = useTheme();
   return (
     <View style={{ gap: spacing.sm }}>
-      <Text
-        accessibilityRole="header"
-        style={[typography.strong, { color: c.text }]}
-      >
-        {title}
-      </Text>
+      <CardSectionTitle title={title} flex={false} />
       {children}
     </View>
   );

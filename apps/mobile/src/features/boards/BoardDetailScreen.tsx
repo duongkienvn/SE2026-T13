@@ -27,7 +27,8 @@ import {
   type ResourceId,
 } from '../../navigation/routes';
 import {
-  AppHeader,
+  density,
+  sizes,
   Icon,
   Button,
   EmptyState,
@@ -555,33 +556,30 @@ function BoardContent({
     previewError?.errorUpdatedAt ?? 0,
   );
 
+  const pushBoardRoute = (path: Parameters<typeof router.push>[0]) => {
+    if (focused && data.resources.readable(queryKeys.board(identity, boardId)))
+      router.push(path);
+  };
+  const viewTab =
+    (selected: boolean, focusedTab: boolean) =>
+    ({ pressed }: { pressed: boolean }) => ({
+      minHeight: sizes.touch,
+      minWidth: sizes.touch,
+      paddingHorizontal: spacing.sm,
+      justifyContent: 'center' as const,
+      borderBottomWidth: 2,
+      borderBottomColor: selected ? c.primary : 'transparent',
+      backgroundColor: pressed || focusedTab ? c.pressed : 'transparent',
+    });
   const header = (
     <View style={styles.header}>
-      <AppHeader
-        trailing={
-          <View style={{ flexDirection: 'row' }}>
-            {star.data && !star.isError && (
-              <BoardStar
-                identity={identity}
-                id={boardId}
-                name={board.name}
-                starred={star.data.isStarred}
-                updatedAt={star.dataUpdatedAt}
-                disabled={!online}
-              />
-            )}
-            <Button
-              variant="icon"
-              label="Board actions"
-              onPress={() => cardManagement.open({ kind: 'board' })}
-              icon={<Icon name="more" />}
-            />
-          </View>
-        }
-      />
       <View style={styles.boardHeading}>
-        <BoardArtwork preset={board.backgroundPreset ?? ''} />
-        <View style={{ flex: 1 }}>
+        <BoardArtwork
+          preset={board.backgroundPreset ?? ''}
+          width={36}
+          height={36}
+        />
+        <View style={styles.title}>
           <Text
             accessibilityRole="header"
             numberOfLines={2}
@@ -591,7 +589,7 @@ function BoardContent({
           </Text>
           <Text
             numberOfLines={1}
-            style={[typography.supporting, { color: c.textSecondary }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {workspace.data ??
               (workspace.isFetching
@@ -599,7 +597,25 @@ function BoardContent({
                 : 'Workspace details unavailable')}
           </Text>
         </View>
-        <View style={styles.headerActions}>
+        {star.data && !star.isError && (
+          <BoardStar
+            identity={identity}
+            id={boardId}
+            name={board.name}
+            starred={star.data.isStarred}
+            updatedAt={star.dataUpdatedAt}
+            disabled={!online}
+          />
+        )}
+        <Button
+          variant="icon"
+          label="Board actions"
+          onPress={() => cardManagement.open({ kind: 'board' })}
+          icon={<Icon name="more" />}
+        />
+      </View>
+      <View style={styles.headerActions}>
+        <View style={styles.context}>
           <BoardPresence
             identity={identity}
             boardId={boardId}
@@ -617,101 +633,85 @@ function BoardContent({
               tone="info"
             />
           )}
-          <Button
-            label="Board settings"
-            variant="link"
-            disabled={!focused}
-            onPress={() => {
-              if (
-                focused &&
-                data.resources.readable(queryKeys.board(identity, boardId))
-              )
-                router.push(
-                  destinationPath({ kind: 'boardSettings', boardId }),
-                );
-            }}
-          />
-          {board.currentUserRole && (
-            <Button
-              label="Board members"
-              variant="link"
-              disabled={!focused}
-              onPress={() => {
-                if (
-                  focused &&
-                  data.resources.readable(queryKeys.board(identity, boardId))
-                )
-                  router.push(
-                    destinationPath({ kind: 'boardMembers', boardId }),
-                  );
-              }}
-            />
-          )}
         </View>
-      </View>
-      {view === 'board' &&
-        columnManagement.available &&
-        (columns.items.length > 0 || !columns.complete) && (
-          <View style={styles.badge}>
-            <Button
-              label="Add column"
-              variant="link"
-              disabled={columnManagement.pending}
-              onPress={columnManagement.openCreate}
-            />
-          </View>
+        {board.currentUserRole && (
+          <Button
+            label="Board members"
+            variant="icon"
+            icon={<Icon name="account" />}
+            disabled={!focused}
+            onPress={() =>
+              pushBoardRoute(destinationPath({ kind: 'boardMembers', boardId }))
+            }
+          />
         )}
-      <View
-        style={[styles.views, { borderBottomColor: c.border }]}
-        accessibilityRole="tablist"
-      >
-        {(['board', 'table'] as const).map((item) => (
-          <Pressable
-            key={item}
-            accessibilityRole="tab"
-            accessibilityLabel={item === 'board' ? 'Board' : 'Table'}
-            accessibilityState={{ selected: view === item }}
-            onPress={() => onView(item)}
-            onFocus={() => setFocusedView(item)}
-            onBlur={() => setFocusedView(null)}
-            style={({ pressed }) => ({
-              minHeight: 48,
-              minWidth: 48,
-              justifyContent: 'center',
-              borderBottomWidth: 2,
-              borderBottomColor: view === item ? c.primary : 'transparent',
-              backgroundColor:
-                pressed || focusedView === item ? c.primaryTint : 'transparent',
-            })}
-          >
-            <Text
-              style={[
-                typography.strong,
-                { color: view === item ? c.primary : c.textSecondary },
-              ]}
-            >
-              {item === 'board' ? 'Board' : 'Table'}
-            </Text>
-          </Pressable>
-        ))}
         <Button
-          label="Calendar"
-          variant="link"
+          label="Board settings"
+          variant="icon"
+          icon={<Icon name="settings" />}
           disabled={!focused}
-          onPress={() => {
-            if (
-              focused &&
-              data.resources.readable(queryKeys.board(identity, boardId))
-            )
-              router.push(
+          onPress={() =>
+            pushBoardRoute(destinationPath({ kind: 'boardSettings', boardId }))
+          }
+        />
+      </View>
+      <View style={[styles.views, { borderBottomColor: c.border }]}>
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {(['board', 'table'] as const).map((item) => (
+            <Pressable
+              key={item}
+              accessibilityRole="tab"
+              accessibilityLabel={item === 'board' ? 'Board' : 'Table'}
+              accessibilityState={{ selected: view === item }}
+              onPress={() => onView(item)}
+              onFocus={() => setFocusedView(item)}
+              onBlur={() => setFocusedView(null)}
+              style={viewTab(view === item, focusedView === item)}
+            >
+              <Text
+                style={[
+                  typography.label,
+                  { color: view === item ? c.primaryPressed : c.textSecondary },
+                ]}
+              >
+                {item === 'board' ? 'Board' : 'Table'}
+              </Text>
+            </Pressable>
+          ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Calendar"
+            accessibilityState={{ disabled: !focused }}
+            disabled={!focused}
+            onPress={() =>
+              pushBoardRoute(
                 destinationPath({
                   kind: 'boardView',
                   boardId,
                   view: 'calendar',
                 }),
-              );
-          }}
-        />
+              )
+            }
+            onFocus={() => setFocusedView('calendar')}
+            onBlur={() => setFocusedView(null)}
+            style={viewTab(false, focusedView === 'calendar')}
+          >
+            <Text style={[typography.label, { color: c.textSecondary }]}>
+              Calendar
+            </Text>
+          </Pressable>
+        </View>
+        {view === 'board' &&
+          columnManagement.available &&
+          (columns.items.length > 0 || !columns.complete) && (
+            <Button
+              label="Add column"
+              variant="icon"
+              icon={<Icon name="plus" />}
+              disabled={columnManagement.pending}
+              onPress={columnManagement.openCreate}
+            />
+          )}
       </View>
       <ScrollView
         horizontal
@@ -1065,19 +1065,25 @@ function BoardContent({
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
+    paddingHorizontal: density.gutter,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+    gap: spacing.xs,
   },
   boardHeading: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  badge: { alignSelf: 'flex-start' },
+  title: { flex: 1, minWidth: 0, paddingLeft: spacing.xs },
   headerActions: {
-    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  context: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -1086,11 +1092,10 @@ const styles = StyleSheet.create({
   views: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: spacing.lg,
-    paddingBottom: spacing.xs,
+    justifyContent: 'space-between',
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   footer: {
     borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: spacing.lg,

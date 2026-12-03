@@ -8,12 +8,13 @@ import {
   Button,
   ConfirmDialog,
   FilterChip,
-  Surface,
+  Icon,
+  sizes,
   spacing,
   typography,
   useTheme,
 } from '../../../ui';
-import { RosterPage, useRosterPage } from '../membership/RosterPage';
+import { RosterPage, RosterRow, useRosterPage } from '../membership/RosterPage';
 import { useWorkspaceAction } from '../membership/useWorkspaceAction';
 import type { WorkspaceCollaborationContext } from '../membership/WorkspaceCollaborationScreen';
 import { isWorkspaceDenied } from '../queries';
@@ -169,6 +170,7 @@ export function InvitationAdminScreen({
     <>
       <Button
         label="Invite member"
+        icon={<Icon name="plus" size={sizes.iconSmall} color={c.onPrimary} />}
         disabled={blocked || !!candidate}
         onPress={() => {
           action.clearError();
@@ -205,7 +207,7 @@ export function InvitationAdminScreen({
       )}
       <Text
         accessibilityRole="header"
-        style={[typography.title, { color: c.text }]}
+        style={[typography.section, { color: c.text }]}
       >
         Invitation history
       </Text>
@@ -230,35 +232,41 @@ export function InvitationAdminScreen({
         itemLabel="invitation"
         empty="No invitations match this status."
         render={(row) => (
-          <Surface key={row.id}>
-            <Text style={[typography.strong, { color: c.text }]}>
+          <RosterRow
+            key={row.id}
+            leading={<Icon name="mail" size={sizes.icon} color={c.textMuted} />}
+            trailing={
+              canRevoke(row) && (
+                <Button
+                  variant="icon"
+                  icon={<Icon name="close" color={c.danger} />}
+                  label={'Revoke invitation for ' + row.email}
+                  disabled={blocked || history.isFetching}
+                  onPress={() => {
+                    action.clearError();
+                    setRevoked(false);
+                    setCandidate(row);
+                  }}
+                />
+              )
+            }
+          >
+            <Text style={[typography.body, { color: c.text }]}>
               {row.email}
             </Text>
-            <Text style={[typography.body, { color: c.text }]}>
+            <Text style={[typography.label, { color: c.textSecondary }]}>
               {row.role} · {row.status}
             </Text>
-            <Text style={[typography.body, { color: c.textSecondary }]}>
+            <Text style={[typography.caption, { color: c.textSecondary }]}>
               {deliveryLabel[row.sendState]}
             </Text>
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
+            <Text style={[typography.caption, { color: c.textMuted }]}>
               Requested {new Date(row.createdAt).toLocaleString()}
             </Text>
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
+            <Text style={[typography.caption, { color: c.textMuted }]}>
               Expires {new Date(row.expiresAt).toLocaleString()}
             </Text>
-            {canRevoke(row) && (
-              <Button
-                variant="link"
-                label={'Revoke invitation for ' + row.email}
-                disabled={blocked || history.isFetching}
-                onPress={() => {
-                  action.clearError();
-                  setRevoked(false);
-                  setCandidate(row);
-                }}
-              />
-            )}
-          </Surface>
+          </RosterRow>
         )}
       />
       {issuing && (

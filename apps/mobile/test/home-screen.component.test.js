@@ -17,7 +17,7 @@ import { createSessionManager } from '../src/infrastructure/auth/session-manager
 import { createCredentialStore } from '../src/infrastructure/auth/credential-store';
 import { DataProvider } from '../src/infrastructure/query/DataProvider';
 import { createMobileDataLayer } from '../src/infrastructure/query/data-layer';
-import { ThemeContext, palettes } from '../src/ui';
+import { ThemeContext, density, palettes } from '../src/ui';
 import {
   FakeSessionApi,
   FakeTime,
@@ -333,9 +333,32 @@ test('dark 320 dp large text stacks tiles and exposes the full accessible board 
     });
     expect(tile).toHaveStyle({
       backgroundColor: palettes.dark.surface,
-      minHeight: 130,
+      minHeight: density.row,
     });
     expect(tile.parent).toHaveStyle({ flexDirection: 'column' });
+  } finally {
+    await env.dispose();
+  }
+});
+
+test('MOB-47: one Home title, compact side-by-side totals and no framed empty Board group', async () => {
+  mockDimensions = { width: 411, height: 891, scale: 2.6, fontScale: 1 };
+  const env = await setup(jest.fn().mockResolvedValue(response(emptyHome())));
+  try {
+    await screen.findByText('No starred boards yet.');
+    expect(screen.getAllByRole('header', { name: 'Home' })).toHaveLength(1);
+    expect(screen.queryByText('Kanvexa')).toBeNull();
+    expect(screen.queryByText(/what needs your attention/)).toBeNull();
+    const tile = screen.getByRole('button', {
+      name: 'My tasks, 0. Open My Tasks',
+    });
+    expect(tile).toHaveStyle({ flexDirection: 'row', minHeight: density.row });
+    expect(tile.parent).not.toHaveStyle({ flexDirection: 'column' });
+    // Empty collections are a quiet line, not a bordered container.
+    const empty = screen.getByText('No starred boards yet.');
+    expect(empty.parent).not.toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByRole('header', { name: 'Starred' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Recent' })).toBeTruthy();
   } finally {
     await env.dispose();
   }

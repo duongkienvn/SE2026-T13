@@ -23,7 +23,7 @@ import { createNativeRealtime } from '../src/infrastructure/realtime/client';
 import { RealtimeProvider } from '../src/infrastructure/realtime/RealtimeProvider';
 import { SessionProvider as NavigationProvider } from '../src/navigation/session-context';
 import { createNavigationSessionAdapter } from '../src/navigation/native-session-adapter';
-import { ThemeContext } from '../src/ui';
+import { ThemeContext, palettes } from '../src/ui';
 import {
   FakeSessionApi,
   FakeTime,
@@ -815,6 +815,55 @@ test('creates, renames, reorders, moves, duplicates, archives and restores a Car
       columnId: first.id,
       isArchived: false,
     });
+  } finally {
+    await env.dispose();
+  }
+});
+
+test('MOB-47: one Board title row, compact shell actions, sibling card actions and quiet lanes', async () => {
+  const env = await setup({
+    board: writableBoard,
+    columns: [column(1), column(2)],
+    cards: [card(1)],
+  });
+  try {
+    const preview = await button(/^Card 1,/);
+    // No duplicate brand header above the Board title.
+    expect(screen.queryByText('Kanvexa')).toBeNull();
+    expect(screen.getByRole('header', { name: boardDetail.name })).toBeTruthy();
+    // Management shortcuts are icon buttons, not a row of text links.
+    for (const name of ['Board settings', 'Board members', 'Add column']) {
+      const action = screen.getByRole('button', { name });
+      expect(within(action).queryByText(name)).toBeNull();
+    }
+    // The overflow is a sibling target, never nested in the Card press target.
+    expect(
+      within(preview).queryByRole('button', { name: /^Card actions for/ }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Card actions for Card 1' }),
+    ).toBeTruthy();
+    // Lanes share one neutral background instead of alternating tints.
+    const lanes = screen
+      .getAllByRole('header')
+      .filter(({ props }) =>
+        /^Column \d+$/.test(props.accessibilityLabel ?? ''),
+      )
+      .map((header) => header.parent.parent);
+    expect(lanes).toHaveLength(2);
+    expect(lanes[1]).not.toHaveStyle({
+      backgroundColor: palettes.light.primaryTint,
+    });
+    // Filter catalogs are disclosures with an exposed expanded state.
+    await fireEvent.press(await button('Filters'));
+    const sheet = within(screen.getByTestId('filter-modal'));
+    const assignees = sheet.getByRole('button', { name: 'Assignees' });
+    expect(assignees.props.accessibilityState.expanded).toBe(false);
+    await fireEvent.press(assignees);
+    expect(
+      sheet.getByRole('button', { name: 'Assignees' }).props.accessibilityState
+        .expanded,
+    ).toBe(true);
   } finally {
     await env.dispose();
   }

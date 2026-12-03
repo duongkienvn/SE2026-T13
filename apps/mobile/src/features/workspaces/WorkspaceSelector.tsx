@@ -1,10 +1,10 @@
 import { WorkspaceType, WorkspaceRole } from '@kanban/shared';
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import accountIcon from '../../../assets/navigation/account.png';
+import { useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   BottomSheet,
   Button,
+  Icon,
   radius,
   sizes,
   spacing,
@@ -39,20 +39,17 @@ export function WorkspaceIcon({ type }: { type: WorkspaceSummary['type'] }) {
       style={[styles.icon, { backgroundColor: c.surfaceSoft }]}
     >
       {personal ? (
-        <Image
-          source={accountIcon}
-          style={[styles.person, { tintColor: c.focus }]}
-        />
+        <Icon name="account" size={sizes.icon} color={c.primaryPressed} />
       ) : (
         <View style={styles.team}>
-          <Image
-            source={accountIcon}
-            style={[styles.person, { tintColor: c.focus }]}
-          />
-          <Image
-            source={accountIcon}
-            style={[styles.teammate, { tintColor: c.textSecondary }]}
-          />
+          <Icon name="account" size={sizes.icon} color={c.primaryPressed} />
+          <View style={styles.teammate}>
+            <Icon
+              name="account"
+              size={sizes.iconSmall}
+              color={c.textSecondary}
+            />
+          </View>
         </View>
       )}
     </View>
@@ -88,13 +85,13 @@ function WorkspaceRow({
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: trigger || selected ? c.primaryTint : c.surface,
-          borderColor: focused
-            ? c.focus
-            : selected || trigger
-              ? c.primaryBorder
-              : 'transparent',
-          opacity: pressed ? 0.78 : 1,
+          backgroundColor: pressed
+            ? c.pressed
+            : selected
+              ? c.primaryTint
+              : c.surface,
+          borderColor: focused ? c.focus : trigger ? c.border : 'transparent',
+          borderWidth: focused ? 2 : 1,
         },
       ]}
     >
@@ -103,31 +100,16 @@ function WorkspaceRow({
         <Text style={[typography.strong, { color: c.text }]}>
           {workspace.name}
         </Text>
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           {meta}
         </Text>
       </View>
       {trigger ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          style={[styles.chevron, { borderColor: c.focus }]}
-        />
+        <Icon name="chevron-down" size={sizes.icon} color={c.textMuted} />
       ) : selected ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          style={[styles.check, { backgroundColor: c.primary }]}
-        >
-          <Text
-            allowFontScaling={false}
-            style={[typography.caption, { color: c.onPrimary }]}
-          >
-            ✓
-          </Text>
-        </View>
+        <Icon name="check" size={sizes.icon} color={c.primaryPressed} />
       ) : (
-        <View style={{ width: 24 }} />
+        <View style={{ width: sizes.icon }} />
       )}
     </Pressable>
   );
@@ -142,7 +124,10 @@ export function WorkspaceSelector({
   onDismiss,
   onSelect,
   onCreate,
+  aside,
 }: {
+  /** Independent sibling action (never nested in the trigger press target). */
+  aside?: ReactNode;
   selected: WorkspaceSummary;
   workspaces: readonly WorkspaceSummary[];
   memberCount?: number;
@@ -154,13 +139,18 @@ export function WorkspaceSelector({
 }) {
   return (
     <>
-      <WorkspaceRow
-        workspace={selected}
-        members={memberCount}
-        onPress={onOpen}
-        trigger
-        expanded={open}
-      />
+      <View style={styles.triggerLine}>
+        <View style={styles.trigger}>
+          <WorkspaceRow
+            workspace={selected}
+            members={memberCount}
+            onPress={onOpen}
+            trigger
+            expanded={open}
+          />
+        </View>
+        {aside}
+      </View>
       {open && (
         <BottomSheet
           visible
@@ -198,36 +188,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: sizes.touch + spacing.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderRadius: radius.card,
+    minHeight: sizes.touch + spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.control,
   },
   info: { flex: 1, minWidth: 0, gap: spacing.xs },
   icon: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: radius.control,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  person: { width: 22, height: 22 },
   team: { width: 28, height: 24, flexDirection: 'row', alignItems: 'flex-end' },
-  teammate: { width: 16, height: 16, marginLeft: -9, marginBottom: 2 },
+  teammate: { marginLeft: -8 },
   options: { gap: spacing.xs },
-  check: {
-    width: 24,
-    height: 24,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chevron: {
-    width: 10,
-    height: 10,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
-    transform: [{ rotate: '45deg' }],
-    marginRight: spacing.xs,
-  },
+  triggerLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  trigger: { flex: 1, minWidth: 0 },
 });

@@ -7,7 +7,6 @@ import { deduplicatePages } from '../../infrastructure/query/pagination';
 import type { ResourceId } from '../../navigation/routes';
 import {
   Button,
-  EmptyState,
   ErrorState,
   Skeleton,
   Surface,
@@ -24,6 +23,7 @@ import {
   workspaceErrorMessage,
 } from '../workspaces/status';
 import { BoardStar } from './BoardStar';
+import { BoardNote, BoardSectionHeading } from './BoardGroup';
 
 export function StarredBoards({
   identity,
@@ -50,23 +50,18 @@ export function StarredBoards({
     query.data?.pages.map((page) => page.data) ?? [],
   );
   return (
-    <View style={{ gap: spacing.md }}>
-      <Text
-        accessibilityRole="header"
-        style={[typography.section, { color: c.text }]}
-      >
-        Starred boards
-      </Text>
+    <View style={{ gap: spacing.sm }}>
+      <BoardSectionHeading title="Starred boards" icon="star" />
       {query.isPending && online && (
-        <Skeleton height={96} label="Loading starred boards" />
+        <Skeleton height={72} label="Loading starred boards" />
       )}
       {query.isSuccess && boards.length === 0 && (
-        <EmptyState title="No starred boards yet" />
+        <BoardNote text="No starred boards yet" />
       )}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing.md }}
+        contentContainerStyle={{ gap: spacing.sm }}
       >
         {query.hasPreviousPage && (
           <Button
@@ -79,8 +74,8 @@ export function StarredBoards({
           />
         )}
         {boards.map((board) => (
-          <View key={board.id} style={{ width: 180 }}>
-            <Surface>
+          <View key={board.id} style={{ width: 168 }}>
+            <Surface compact>
               <Pressable
                 accessible={false}
                 importantForAccessibility="no-hide-descendants"
@@ -98,8 +93,8 @@ export function StarredBoards({
               >
                 <BoardArtwork
                   preset={board.backgroundPreset}
-                  width={146}
-                  height={64}
+                  width={142}
+                  height={48}
                 />
               </Pressable>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -119,15 +114,15 @@ export function StarredBoards({
                       onBoard(board.id);
                   }}
                 >
-                  <Text style={[typography.strong, { color: c.text }]}>
+                  <Text
+                    numberOfLines={2}
+                    style={[typography.strong, { color: c.text }]}
+                  >
                     {board.name}
                   </Text>
                   {board.memberCount !== null && (
                     <Text
-                      style={[
-                        typography.supporting,
-                        { color: c.textSecondary },
-                      ]}
+                      style={[typography.caption, { color: c.textSecondary }]}
                     >
                       {board.memberCount}{' '}
                       {board.memberCount === 1 ? 'member' : 'members'}
