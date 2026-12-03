@@ -80,7 +80,7 @@ export const CalendarAgendaCard = memo(function CalendarAgendaCard({
       ]}
     >
       <Text style={[typography.strong, { color: c.text }]}>{card.title}</Text>
-      <Text style={[typography.supporting, { color: c.textSecondary }]}>
+      <Text style={[typography.caption, { color: c.textSecondary }]}>
         {boardName} · {column ?? 'Column details unavailable'}
       </Text>
       <CardDateValue
@@ -99,17 +99,17 @@ export const CalendarAgendaCard = memo(function CalendarAgendaCard({
         </View>
       )}
       {unresolvedLabels > 0 && (
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           Label details unavailable
         </Text>
       )}
       {unresolvedPeople > 0 && (
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           Assignee details unavailable
         </Text>
       )}
       {people.length > 0 && (
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           Assigned to {people.map(({ name }) => name).join(', ')}
         </Text>
       )}

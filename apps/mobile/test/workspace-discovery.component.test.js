@@ -1408,6 +1408,36 @@ test('starred section queries the selected Workspace without inventing stars', a
   }
 });
 
+test('MOB-47: Boards directory keeps one compact control line per concern and registry glyphs', async () => {
+  const env = await setup();
+  try {
+    await screen.findByText('Personal planning');
+    expect(screen.queryByText(/All your boards, across workspaces/)).toBeNull();
+    // Visible sort chips are short; the accessible name keeps the action.
+    const sortName = screen.getByRole('button', { name: 'Sort by name' });
+    expect(within(sortName).getByText('Name')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Active shared boards' }),
+    ).toBeTruthy();
+    // No text-as-icon glyphs remain for overflow, selection or chevrons.
+    expect(screen.queryByText('⋯')).toBeNull();
+    expect(screen.queryByText('✓')).toBeNull();
+    // Overview is a sibling action, not nested inside the switch trigger.
+    const trigger = screen.getByRole('button', { name: /^Switch workspace/ });
+    expect(
+      within(trigger).queryByRole('button', { name: 'Workspace overview' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Workspace overview' }),
+    ).toBeTruthy();
+    // An empty Starred group is a quiet line, not a framed empty state.
+    const empty = await screen.findByText('No starred boards yet');
+    expect(empty).not.toHaveProp('accessibilityRole', 'header');
+  } finally {
+    await env.dispose();
+  }
+});
+
 test('two visible copies share one pending star operation', async () => {
   let resolveStar;
   const pending = new Promise((resolve) => {
@@ -2032,6 +2062,34 @@ test('deep Workspace screen verifies detail before fetching overview and denies 
     expect(
       env.fetch.mock.calls.filter(([url]) => String(url).includes(c.id)),
     ).toHaveLength(1);
+  } finally {
+    await env.dispose();
+    mockPath = '/boards';
+  }
+});
+
+test('MOB-47: Workspace overview groups management navigation rows under one heading', async () => {
+  mockPath = '/workspaces/' + b.id;
+  const env = await setup({ view: 'overview' });
+  try {
+    expect(await screen.findByRole('header', { name: 'Manage' })).toBeTruthy();
+    for (const name of [
+      'Members',
+      'Guests',
+      'Permissions',
+      'Workspace activity',
+    ]) {
+      const row = screen.getByRole('button', { name });
+      // A left-aligned navigation row, not a centered full-width button.
+      expect(within(row).getByText(name)).not.toHaveStyle({
+        textAlign: 'center',
+      });
+    }
+    expect(screen.getByRole('header', { name: 'Recent boards' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Members' }));
+    expect(mockNavigate).toHaveBeenLastCalledWith(
+      `/workspaces/${b.id}/members`,
+    );
   } finally {
     await env.dispose();
     mockPath = '/boards';

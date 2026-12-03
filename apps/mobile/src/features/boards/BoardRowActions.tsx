@@ -1,9 +1,8 @@
 import { BoardRole } from '@kanban/shared';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text } from 'react-native';
 import { destinationPath, type ResourceId } from '../../navigation/routes';
-import { BottomSheet, Button, typography, useTheme } from '../../ui';
+import { BottomSheet, Button, Icon } from '../../ui';
 
 /**
  * Directory overflow menu. Brief actions stay in a sheet; multi-step Board
@@ -26,7 +25,6 @@ export function BoardRowActions({
   current: () => boolean;
   onEdit: () => void;
 }) {
-  const c = useTheme();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const canEdit =
@@ -40,7 +38,7 @@ export function BoardRowActions({
       <Button
         label={`More actions for ${board.name}`}
         variant="icon"
-        icon={<Text style={[typography.strong, { color: c.text }]}>⋯</Text>}
+        icon={<Icon name="more" />}
         disabled={disabled}
         onPress={() => {
           if (!disabled && current()) setOpen(true);

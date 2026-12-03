@@ -29,11 +29,13 @@ import {
   Button,
   ConfirmDialog,
   ErrorState,
+  Icon,
   ScreenHeader,
   SegmentedControl,
   Skeleton,
+  Separator,
   StatusChip,
-  Surface,
+  density,
   spacing,
   typography,
   useTheme,
@@ -466,11 +468,18 @@ function MembersScreen({
       <FlatList
         data={rosterCurrent ? (members.data?.data ?? []) : []}
         keyExtractor={(member) => member.id}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
+        contentContainerStyle={{
+          paddingHorizontal: density.gutter,
+          paddingTop: spacing.lg,
+          paddingBottom: spacing.xxl,
+        }}
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={header}
+        ListHeaderComponent={
+          <View style={{ paddingBottom: spacing.md }}>{header}</View>
+        }
+        ItemSeparatorComponent={Separator}
         renderItem={({ item: member }) => (
-          <Surface>
+          <View style={{ paddingVertical: spacing.md, gap: spacing.xs }}>
             <View
               style={{
                 flexDirection: 'row',
@@ -484,13 +493,13 @@ function MembersScreen({
                 boardId={boardId}
               />
               <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
-                <Text style={[typography.strong, { color: c.text }]}>
+                <Text style={[typography.body, { color: c.text }]}>
                   {member.user.displayName}
                   {member.user.id === identity.userId ? ' · You' : ''}
                 </Text>
                 <Text
                   selectable
-                  style={[typography.supporting, { color: c.textSecondary }]}
+                  style={[typography.caption, { color: c.textSecondary }]}
                 >
                   {member.user.isDeleted
                     ? 'Deleted account'
@@ -499,29 +508,29 @@ function MembersScreen({
                 <View style={{ alignSelf: 'flex-start', maxWidth: '100%' }}>
                   <StatusChip label={`Board ${member.role}`} />
                 </View>
-                <Text
-                  style={[typography.supporting, { color: c.textSecondary }]}
-                >
+                <Text style={[typography.caption, { color: c.textMuted }]}>
                   Joined {new Date(member.joinedAt).toLocaleDateString()}
                 </Text>
               </View>
+              {rights.canChange && (
+                <Button
+                  label={`Actions for ${member.user.displayName}`}
+                  variant="icon"
+                  icon={<Icon name="more" />}
+                  disabled={
+                    blocked ||
+                    !!memberActionBlock(member, board, identity.userId)
+                  }
+                  onPress={() => open(member)}
+                />
+              )}
             </View>
-            {rights.canChange && (
-              <Button
-                label={`Actions for ${member.user.displayName}`}
-                variant="link"
-                disabled={
-                  blocked || !!memberActionBlock(member, board, identity.userId)
-                }
-                onPress={() => open(member)}
-              />
-            )}
             {!!memberActionBlock(member, board, identity.userId) && (
               <Text style={[typography.supporting, { color: c.textSecondary }]}>
                 {memberActionBlock(member, board, identity.userId)}
               </Text>
             )}
-          </Surface>
+          </View>
         )}
         ListEmptyComponent={
           members.isError ? (

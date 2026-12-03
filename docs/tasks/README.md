@@ -100,7 +100,8 @@ chưa triển khai. Mục lục dưới đây liệt kê toàn bộ task documen
 ## Frontend tasks
 
 - [MOB-49 Auth, account and settings screen redesign](frontend/mob-49-auth-settings-redesign.md)
-
+- [MOB-48 Productivity and collaboration screens redesign](frontend/mob-48-productivity-screens-redesign.md)
+- [MOB-47 Quiet Precision core screens](frontend/mob-47-core-screens-redesign.md)
 - [MOB-46 Quiet Precision mobile design system and navigation](frontend/mob-46-design-system.md)
 
 - [MOB-45 Bounded productivity rendering and Calendar loading](frontend/mob-45-productivity-calendar-performance.md)

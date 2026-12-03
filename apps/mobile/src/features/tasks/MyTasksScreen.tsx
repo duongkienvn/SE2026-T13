@@ -5,6 +5,7 @@ import {
 } from '@tanstack/react-query';
 import { useIsFocused, useRouter } from 'expo-router';
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -26,12 +27,12 @@ import { TabHeader } from '../../navigation/scaffold';
 import {
   Button,
   FilterChip,
-  LoadingState,
   Skeleton,
   spacing,
   typography,
   useTheme,
 } from '../../ui';
+import { Icon } from '../../ui/Icon';
 import { datePreferencesOptions } from '../cards/metadata/queries';
 import { utcPreferences } from '../cards/metadata/dates';
 import {
@@ -79,6 +80,7 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
   const [sheet, setSheet] = useState(false);
   const [notice, setNotice] = useState('');
   const [opening, setOpening] = useState<string>();
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const navigation = useRef<AbortController | null>(null);
   const pageRequest = useRef(false);
   const eligible = focused && foreground && online;
@@ -112,7 +114,6 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
   });
   const retry = useWorkspaceRetryReady(tasks.error, tasks.errorUpdatedAt);
   const savedZone = preferences.data?.timeZone;
-  // Server groups (OVERDUE = before today) move at the saved timezone's midnight.
   useTemporalReconciler({
     active: eligible,
     fetchedAt: tasks.data ? tasks.dataUpdatedAt : undefined,
@@ -177,6 +178,10 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
     setSheet(false);
     setNotice('');
   };
+  const toggleGroup = useCallback(
+    (g: string) => setCollapsed((prev) => ({ ...prev, [g]: !prev[g] })),
+    [],
+  );
   useEffect(() => {
     if (
       eligible &&
@@ -185,7 +190,6 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
       canRetryWorkspace(tasks.error, tasks.errorUpdatedAt)
     )
       void tasks.refetch({ cancelRefetch: false });
-    // Refresh once on a tab/foreground/reconnect transition. Query owns request deduplication.
   }, [eligible]);
   useEffect(() => {
     if (!focused) navigation.current?.abort();
@@ -288,6 +292,12 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
           ? 'Couldn’t load the next page. Your loaded tasks are below.'
           : 'Couldn’t verify your tasks. Refresh to try again.'
         : undefined;
+  const hasActiveFilters =
+    !!selection.workspaceId ||
+    !!selection.boardId ||
+    !!selection.labelIds.length ||
+    !!selection.dueFrom ||
+    !!selection.dueThrough;
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
@@ -299,6 +309,8 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
         disabled={!eligible || !!opening || permissionRisk}
         opening={opening}
         open={(task) => void open(task)}
+        collapsed={collapsed}
+        onToggleGroup={toggleGroup}
         refreshControl={
           <RefreshControl
             testID="tasks-refresh"
@@ -308,50 +320,60 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
           />
         }
         header={
-          <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
+          <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
             <TabHeader search title="My Tasks" />
-            <View style={{ gap: spacing.xs }}>
-              <Text style={[typography.body, { color: c.textSecondary }]}>
-                All tasks assigned to you, across workspaces.
-              </Text>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
                 gap: spacing.sm,
-                paddingVertical: spacing.xs,
               }}
             >
-              {(['ALL', ...taskGroups] as const).map((value) => {
-                const count = value === 'ALL' ? total : counts?.[value];
-                return (
-                  <FilterChip
-                    key={value}
-                    selected={group === value}
-                    label={
-                      groupLabels[value] +
-                      (count === undefined ? '' : ' · ' + count)
-                    }
-                    onPress={() => {
-                      setNotice('');
-                      changeSelection(selection, value);
-                    }}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: spacing.sm }}
+                style={{ flex: 1 }}
+              >
+                {(['ALL', ...taskGroups] as const).map((value) => {
+                  const count = value === 'ALL' ? total : counts?.[value];
+                  return (
+                    <FilterChip
+                      key={value}
+                      selected={group === value}
+                      label={
+                        groupLabels[value] +
+                        (count === undefined ? '' : ' · ' + count)
+                      }
+                      onPress={() => {
+                        setNotice('');
+                        changeSelection(selection, value);
+                      }}
+                    />
+                  );
+                })}
+              </ScrollView>
+              <Button
+                label="Filters"
+                accessibilityLabel={
+                  hasActiveFilters
+                    ? 'Filters (active)'
+                    : 'Filter and sort tasks'
+                }
+                variant="secondary"
+                icon={
+                  <Icon
+                    name="filter"
+                    size={16}
+                    color={hasActiveFilters ? c.primary : c.textSecondary}
                   />
-                );
-              })}
-            </ScrollView>
-            <Button
-              label="Filter and sort tasks"
-              variant="secondary"
-              onPress={() => setSheet(true)}
-            />
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
-              Dates in {dates.timeZone}
-            </Text>
+                }
+                onPress={() => setSheet(true)}
+              />
+            </View>
             {preferences.isError && (
-              <Text style={{ color: c.textSecondary }}>
-                Couldn’t refresh date preferences. Dates use {dates.timeZone}.
+              <Text style={[typography.caption, { color: c.textMuted }]}>
+                Date preferences unavailable. Using {dates.timeZone}.
               </Text>
             )}
             {!!notice && (
@@ -365,7 +387,7 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
             {!!filters.error && (
               <Text
                 accessibilityLiveRegion="polite"
-                style={{ color: c.danger }}
+                style={[typography.body, { color: c.danger }]}
               >
                 {filters.error}
               </Text>
@@ -393,9 +415,9 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
             )}
             {!tasks.data && tasks.isFetching && (
               <View testID="tasks-skeleton" style={{ gap: spacing.md }}>
-                <Skeleton width="90%" height={70} />
-                <Skeleton width="90%" height={70} />
-                <Skeleton width="90%" height={70} />
+                <Skeleton width="90%" height={56} />
+                <Skeleton width="90%" height={56} />
+                <Skeleton width="90%" height={56} />
               </View>
             )}
             {usable && !!pages.length && !rows.length && (
@@ -408,26 +430,27 @@ function TaskList({ identity }: { identity: SessionIdentity }) {
           </View>
         }
         footer={
-          <View style={{ gap: spacing.lg, paddingTop: spacing.lg }}>
+          <View style={{ gap: spacing.md, paddingTop: spacing.md }}>
             {usable && !!pages.length && (
               <Text
                 accessibilityLiveRegion="polite"
-                style={[typography.supporting, { color: c.textSecondary }]}
+                style={[
+                  typography.caption,
+                  typography.numeric,
+                  { color: c.textMuted },
+                ]}
               >
-                {rows.length} loaded · {pages.at(-1)!.meta.total} matching tasks
+                {rows.length} loaded · {pages.at(-1)!.meta.total} total
               </Text>
             )}
             {tasks.hasNextPage && usable && (
               <Button
-                label="Load more tasks"
+                label="Load more"
                 variant="secondary"
                 loading={tasks.isFetchingNextPage}
                 disabled={!eligible || !retry || tasks.isFetching}
                 onPress={() => void loadMore()}
               />
-            )}
-            {tasks.isFetchingNextPage && (
-              <LoadingState label="Loading next task page" />
             )}
           </View>
         }

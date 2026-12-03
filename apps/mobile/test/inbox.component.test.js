@@ -1,6 +1,6 @@
 /* global jest, test, expect, afterEach */
 import { URL } from 'node:url';
-import { Text } from 'react-native';
+import { Dimensions, StyleSheet, Text } from 'react-native';
 import {
   InboxUnreadProvider,
   useInboxUnread,
@@ -28,6 +28,7 @@ import {
   MemorySecureStore,
   USER_A,
   USER_B,
+  deferred,
   loginResponse,
   user,
 } from './auth/support';
@@ -242,6 +243,105 @@ test('Inbox opens Notification preferences without changing notification read st
     await env.dispose();
   }
 });
+
+test.each([1.3, 1.6])(
+  'Inbox keeps a full-width filter viewport at 320dp and font scale %s',
+  async (fontScale) => {
+    const metrics = jest
+      .spyOn(Dimensions, 'get')
+      .mockReturnValue({ width: 320, height: 844, scale: 3, fontScale });
+    const env = await setup();
+    try {
+      await screen.findByRole('button', {
+        name: 'Unread, 1 unread notifications',
+      });
+      let filters = screen.getByRole('button', { name: 'All' }).parent;
+      while (filters && !filters.props.horizontal) filters = filters.parent;
+      expect(filters).toBeTruthy();
+      expect(StyleSheet.flatten(filters.props.style)).toMatchObject({
+        width: '100%',
+        flexGrow: 0,
+      });
+      expect(
+        screen.getByRole('button', { name: 'Mark all as read' }).parent,
+      ).toHaveStyle({ flexWrap: 'wrap' });
+      await press('Unread, 1 unread notifications');
+      expect(
+        screen.getByRole('button', { name: 'Unread, 1 unread notifications' })
+          .props.accessibilityState.selected,
+      ).toBe(true);
+      await press('All');
+      expect(
+        screen.getByRole('button', { name: 'All' }).props.accessibilityState
+          .selected,
+      ).toBe(true);
+      await press('Notification preferences');
+      expect(mockPush).toHaveBeenCalledWith('/notification-preferences');
+    } finally {
+      await env.dispose();
+      metrics.mockRestore();
+    }
+  },
+);
+
+test('opening announces progress and a failed destination check offers Refresh Inbox', async () => {
+  const destination = deferred();
+  const env = await setup([notification()], (url) =>
+    url.pathname === '/api/boards/' + boardId ? destination.promise : null,
+  );
+  try {
+    await screen.findByText(notification().summary);
+    await press(/^Open notification:/);
+    await screen.findByText('Opening notification…');
+    await act(() => destination.resolve(wire({}, 500)));
+    await screen.findByText(/This notification cannot be opened right now/);
+    expect(mockNavigate).not.toHaveBeenCalled();
+    await press('Refresh Inbox');
+    await waitFor(() =>
+      expect(
+        screen.queryByText(/This notification cannot be opened right now/),
+      ).toBeNull(),
+    );
+  } finally {
+    await env.dispose();
+  }
+});
+
+test('a failed unread count has its own retry without reloading notification history', async () => {
+  let fail = true;
+  const env = await setup([notification()], (url) =>
+    url.pathname.endsWith('/unread-count') && fail ? wire({}, 500) : null,
+  );
+  try {
+    await screen.findByText(/Unread count unavailable/);
+    const history = env.requests.filter(
+      ({ url }) => url.pathname === '/api/notifications',
+    ).length;
+    fail = false;
+    await press('Retry unread count');
+    await screen.findByRole('button', {
+      name: 'Unread, 1 unread notifications',
+    });
+    expect(
+      env.requests.filter(({ url }) => url.pathname === '/api/notifications'),
+    ).toHaveLength(history);
+    expect(screen.queryByText(/Unread count unavailable/)).toBeNull();
+  } finally {
+    await env.dispose();
+  }
+});
+
+test('empty Inbox keeps its explicit refresh recovery action', async () => {
+  const env = await setup([]);
+  try {
+    await screen.findByText('No notifications yet.');
+    const before = env.requests.length;
+    await press('Refresh Inbox');
+    await waitFor(() => expect(env.requests.length).toBeGreaterThan(before));
+  } finally {
+    await env.dispose();
+  }
+});
 test('Inbox loads actual rows, exact unread count and bodyless read actions without auto-marking on open', async () => {
   const env = await setup();
   try {
@@ -307,7 +407,7 @@ test('All/Unread pagination resets and a confirmed read removes its row from Unr
   try {
     await screen.findByText('Update 0');
     expect(screen.queryByText('Update 20')).toBeNull();
-    await press('Load more notifications');
+    await press('Load more');
     await scrollList('inbox-scroll');
     await screen.findByText('Update 20');
     await press('Unread, 21 unread notifications');
@@ -319,9 +419,7 @@ test('All/Unread pagination resets and a confirmed read removes its row from Unr
     await waitFor(() => expect(screen.queryByText('Update 0')).toBeNull());
     await scrollList('inbox-scroll');
     await screen.findByText('Update 20');
-    expect(
-      screen.queryByRole('button', { name: 'Load more notifications' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
     await press('All');
     await screen.findByText('Update 0');
     expect(screen.queryByText('Update 20')).toBeNull();
@@ -516,7 +614,7 @@ test('shrinking last page drops obsolete rows and refreshes the independent unre
   });
   try {
     await screen.findByText('Earlier 0');
-    await press('Load more notifications');
+    await press('Load more');
     await screen.findByText('Current notification');
     expect(screen.queryByText('Earlier 0')).toBeNull();
     await screen.findByRole('button', {
@@ -646,7 +744,7 @@ test('partial pagination failure retains loaded rows and retries only the reques
   );
   try {
     await screen.findByText('Page item 0');
-    await press('Load more notifications');
+    await press('Load more');
     await screen.findByText(
       'Couldn’t load the next page. Your loaded notifications are below.',
     );
@@ -671,7 +769,9 @@ test('preference failure falls back to UTC and local calendar labels advance at 
   );
   try {
     await screen.findByRole('header', { name: 'Today' });
-    expect(screen.getByText('Dates in UTC')).toBeTruthy();
+    expect(
+      screen.getByText('Date preferences unavailable. Using UTC.'),
+    ).toBeTruthy();
     const before = env.requests.length;
     await act(() => jest.advanceTimersByTimeAsync(30_001));
     expect(screen.getByRole('header', { name: 'Yesterday' })).toBeTruthy();
@@ -696,9 +796,8 @@ test('saved timezone and date format determine grouping and time independently o
     'light',
   );
   try {
-    await screen.findByText('Dates in America/New_York');
     // Preferences can resolve before the notification page; wait for the row.
-    expect(await screen.findByText('18/11/2026 · 20:00')).toBeTruthy();
+    expect(await screen.findByText(/18\/11\/2026 · 20:00/)).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Open notification:/ }).props
         .accessibilityLabel,

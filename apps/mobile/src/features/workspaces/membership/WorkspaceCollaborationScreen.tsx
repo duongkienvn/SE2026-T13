@@ -14,7 +14,14 @@ import {
   type ResourceId,
 } from '../../../navigation/routes';
 import { useSession } from '../../../navigation/session-context';
-import { Button, ErrorState, spacing, typography, useTheme } from '../../../ui';
+import {
+  Button,
+  ErrorState,
+  density,
+  spacing,
+  typography,
+  useTheme,
+} from '../../../ui';
 import type { WorkspaceSummary } from '../decoder';
 import { isWorkspaceDenied } from '../queries';
 import {
@@ -155,7 +162,12 @@ function VerifiedCollaboration({
         >
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
+            contentContainerStyle={{
+              paddingHorizontal: density.gutter,
+              paddingTop: spacing.lg,
+              paddingBottom: spacing.xxl,
+              gap: spacing.md,
+            }}
           >
             <Text
               accessibilityRole="header"
@@ -163,7 +175,7 @@ function VerifiedCollaboration({
             >
               {workspaceSectionLabels[destination.section]}
             </Text>
-            <Text style={[typography.body, { color: c.textSecondary }]}>
+            <Text style={[typography.caption, { color: c.textSecondary }]}>
               {workspace.name}
             </Text>
             {detail.isError && (

@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import backIcon from 'expo-router/assets/react-navigation/elements/back-icon.png';
-import logo from '../../../assets/brand/kanvexa-logo-v1.png';
 import { ApiError } from '../../infrastructure/api/errors';
 import type { SessionIdentity } from '../../infrastructure/api/session-client';
 import { useSessionSnapshot } from '../../infrastructure/auth/SessionProvider';
@@ -537,22 +536,18 @@ function CalendarDocument(p: DocumentProps) {
               )
         }
       />
-      <Image
-        source={logo}
-        accessibilityLabel="Kanvexa logo"
-        resizeMode="contain"
-        style={{ width: 32, height: 32 }}
-      />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[typography.section, { color: c.text }]}>Kanvexa</Text>
         <Text
           accessibilityRole="header"
-          style={[typography.body, { color: c.textSecondary }]}
+          style={[typography.title, { color: c.text }]}
         >
           Calendar
         </Text>
         {p.verified && (
-          <Text style={[typography.caption, { color: c.textSecondary }]}>
+          <Text
+            numberOfLines={1}
+            style={[typography.caption, { color: c.textSecondary }]}
+          >
             {p.board.data?.name}
           </Text>
         )}
@@ -560,7 +555,7 @@ function CalendarDocument(p: DocumentProps) {
       {p.verified && (
         <Button
           label={count ? `Filters (${count})` : 'Filters'}
-          variant="link"
+          variant="secondary"
           onPress={() => p.setSheet(true)}
         />
       )}
@@ -688,7 +683,7 @@ function CalendarList(p: DocumentProps & { header: React.ReactElement }) {
                 style={[
                   typography.caption,
                   typography.numeric,
-                  { color: c.primaryPressed },
+                  { color: c.textSecondary },
                 ]}
               >
                 {p.agenda.length} {p.agenda.length === 1 ? 'Card' : 'Cards'}
@@ -700,7 +695,7 @@ function CalendarList(p: DocumentProps & { header: React.ReactElement }) {
           </View>
           {p.preferences.isError && (
             <View style={styles.notice}>
-              <Text style={[typography.supporting, { color: c.textSecondary }]}>
+              <Text style={[typography.caption, { color: c.textSecondary }]}>
                 Date preferences unavailable.{' '}
                 {p.preferences.data
                   ? 'Using last verified account preferences.'
@@ -742,7 +737,7 @@ function CalendarList(p: DocumentProps & { header: React.ReactElement }) {
             <Skeleton height={120} label="Loading every authorized Card page" />
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.supporting, { color: c.textSecondary }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Loading complete calendar… Counts are unavailable until every page
               is verified.

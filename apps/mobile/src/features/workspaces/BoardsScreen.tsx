@@ -1,12 +1,6 @@
 import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useSessionSnapshot } from '../../infrastructure/auth/SessionProvider';
@@ -20,8 +14,10 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  Icon,
   Skeleton,
   Surface,
+  density,
   sizes,
   spacing,
   typography,
@@ -186,11 +182,6 @@ function VerifiedBoards() {
         }
       >
         <TabHeader search title="Boards" />
-        <View style={{ gap: spacing.xs }}>
-          <Text style={[typography.body, { color: c.textSecondary }]}>
-            All your boards, across workspaces.
-          </Text>
-        </View>
         {(!online || directory.isPaused) && (
           <Text
             accessibilityLiveRegion="polite"
@@ -419,22 +410,23 @@ function SelectedWorkspace({
         onCreate={() => {
           if (safe()) onCreate();
         }}
+        aside={
+          <Button
+            label="Workspace overview"
+            variant="icon"
+            icon={<Icon name="info" />}
+            onPress={() => {
+              if (safe())
+                navigate(
+                  destinationPath({
+                    kind: 'workspace',
+                    workspaceId: selected.id,
+                  }),
+                );
+            }}
+          />
+        }
       />
-      <View style={{ alignSelf: 'flex-start' }}>
-        <Button
-          label="Workspace overview"
-          variant="link"
-          onPress={() => {
-            if (safe())
-              navigate(
-                destinationPath({
-                  kind: 'workspace',
-                  workspaceId: selected.id,
-                }),
-              );
-          }}
-        />
-      </View>
       <StarredBoards
         identity={identity}
         workspace={selected.id}
@@ -538,7 +530,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: sizes.contentMax,
     alignSelf: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: density.gutter,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xxl,
     gap: spacing.lg,
   },
 });

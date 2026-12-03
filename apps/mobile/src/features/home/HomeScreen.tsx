@@ -19,7 +19,15 @@ import type { SessionUser } from '../../infrastructure/auth/session-api';
 import { useMobileData } from '../../infrastructure/query/DataProvider';
 import { TabHeader } from '../../navigation/scaffold';
 import type { DestinationPath } from '../../navigation/routes';
-import { Button, radius, sizes, spacing, typography, useTheme } from '../../ui';
+import {
+  Button,
+  density,
+  radius,
+  sizes,
+  spacing,
+  typography,
+  useTheme,
+} from '../../ui';
 import {
   boardsPath,
   boardPath,
@@ -192,19 +200,12 @@ function VerifiedHome({
       >
         <TabHeader
           search
+          title="Home"
           avatar={<HomeAvatar key={user.avatarUrl} user={user} />}
         />
-        <View style={{ gap: spacing.xs }}>
-          <Text
-            accessibilityRole="header"
-            style={[typography.display, { color: c.text }]}
-          >
-            {greeting(user.displayName, now, saved)}
-          </Text>
-          <Text style={[typography.body, { color: c.textSecondary }]}>
-            Here’s what needs your attention.
-          </Text>
-        </View>
+        <Text style={[typography.section, { color: c.text }]}>
+          {greeting(user.displayName, now, saved)}
+        </Text>
         {notice && (
           <View
             style={[
@@ -233,7 +234,12 @@ function VerifiedHome({
           <>
             <SummaryTiles summary={dashboard.summary} openTasks={tasks} />
             <View>
-              <HomeHeading title="Up next" action="View all" onPress={tasks} />
+              <HomeHeading
+                title="Up next"
+                icon="tasks"
+                action="View all"
+                onPress={tasks}
+              />
               <UpNext
                 tasks={dashboard.upNext}
                 now={now}
@@ -241,9 +247,10 @@ function VerifiedHome({
                 openCard={(task) => go(cardPath(task), true)}
               />
             </View>
-            <View style={{ gap: spacing.sm }}>
+            <View style={{ gap: spacing.xs }}>
               <HomeHeading
                 title="Your boards"
+                icon="boards"
                 action="See all"
                 onPress={boards}
               />
@@ -299,8 +306,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: sizes.contentMax,
     alignSelf: 'center',
-    padding: spacing.xl,
-    gap: spacing.lg,
+    paddingHorizontal: density.gutter,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xxl,
+    gap: spacing.md,
   },
   notice: {
     padding: spacing.md,
