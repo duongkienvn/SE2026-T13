@@ -9,7 +9,7 @@ import { TextInput } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ApiError } from '../../infrastructure/api/errors';
 import { Button, PasswordField, TextField } from '../../ui';
-import { AuthFrame, AuthIcon, AuthLink, AuthText } from './components';
+import { AuthFrame, AuthLink, AuthText } from './components';
 import {
   authError,
   retryDelay,
@@ -67,7 +67,6 @@ export function ForgotPasswordScreen() {
     >
       <TextField
         label="Email address"
-        leading={<AuthIcon kind="mail" />}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -196,7 +195,6 @@ export function ResetPasswordScreen() {
       <PasswordField
         inlineToggle
         label="New password"
-        leading={<AuthIcon kind="lock" />}
         value={password}
         onChangeText={setPassword}
         error={errors.password}
@@ -213,7 +211,6 @@ export function ResetPasswordScreen() {
         ref={confirmation}
         inlineToggle
         label="Confirm password"
-        leading={<AuthIcon kind="lock" />}
         value={confirm}
         onChangeText={setConfirm}
         error={errors.confirm}

@@ -47,7 +47,18 @@ function Appearance({ identity }: { identity: SessionIdentity }) {
       )}
       {mode && !p.denied && (
         <Surface>
-          <Text style={[typography.section, { color: c.text }]}>Theme</Text>
+          <Text
+            style={[
+              typography.caption,
+              {
+                color: c.textSecondary,
+                textTransform: 'uppercase' as const,
+                letterSpacing: 0.5,
+              },
+            ]}
+          >
+            Theme
+          </Text>
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel="Theme"

@@ -116,7 +116,7 @@ export function GoogleSignInOption({
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
       >
         <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
-        <Text style={[typography.body, { color: c.textSecondary }]}>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           or continue with
         </Text>
         <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />

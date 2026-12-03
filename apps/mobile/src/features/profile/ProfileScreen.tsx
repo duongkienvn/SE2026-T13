@@ -43,7 +43,7 @@ function ProfileContent({ identity }: { identity: SessionIdentity }) {
   const status = (text: string) => (
     <Text
       accessibilityLiveRegion="polite"
-      style={[typography.body, { color: c.textSecondary }]}
+      style={[typography.caption, { color: c.textSecondary }]}
     >
       {text}
     </Text>
@@ -55,8 +55,8 @@ function ProfileContent({ identity }: { identity: SessionIdentity }) {
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 640,
           alignSelf: 'center',
@@ -69,7 +69,7 @@ function ProfileContent({ identity }: { identity: SessionIdentity }) {
           />
         }
       >
-        <AppHeader subtitle="Your account" />
+        <AppHeader />
         <ScreenHeader
           title={editor.editing ? 'Edit profile' : 'Profile'}
           leading={
@@ -150,7 +150,7 @@ function ProfileContent({ identity }: { identity: SessionIdentity }) {
                 <Text
                   accessibilityRole="header"
                   style={[
-                    typography.section,
+                    typography.strong,
                     { color: c.text, textAlign: 'center' },
                   ]}
                 >
@@ -159,7 +159,7 @@ function ProfileContent({ identity }: { identity: SessionIdentity }) {
                 <Text
                   selectable
                   style={[
-                    typography.body,
+                    typography.caption,
                     { color: c.textSecondary, textAlign: 'center' },
                   ]}
                 >

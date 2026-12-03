@@ -8,7 +8,7 @@ function Status({ children, tone }: { children: string; tone?: 'danger' }) {
     <Text
       accessibilityLiveRegion="polite"
       style={[
-        typography.body,
+        typography.caption,
         { color: tone === 'danger' ? c.danger : c.textSecondary },
       ]}
     >

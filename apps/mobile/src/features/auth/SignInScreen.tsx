@@ -3,7 +3,7 @@ import { TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ApiError } from '../../infrastructure/api/errors';
 import { Button, PasswordField, TextField } from '../../ui';
-import { AuthFrame, AuthIcon, AuthLink, AuthText } from './components';
+import { AuthFrame, AuthLink, AuthText } from './components';
 import { GoogleSignInOption, type GoogleFeedback } from './GoogleSignIn';
 import {
   authError,
@@ -159,7 +159,6 @@ export function SignInScreen() {
         )}
       <TextField
         label="Email address"
-        leading={<AuthIcon kind="mail" />}
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -176,7 +175,6 @@ export function SignInScreen() {
         ref={passwordInput}
         inlineToggle
         label="Password"
-        leading={<AuthIcon kind="lock" />}
         value={password}
         onChangeText={setPassword}
         error={errors.password}

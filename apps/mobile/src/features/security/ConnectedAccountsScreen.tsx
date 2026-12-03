@@ -74,8 +74,8 @@ function ConnectedAccountsContent({ identity }: { identity: SessionIdentity }) {
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 640,
           alignSelf: 'center',
@@ -88,7 +88,7 @@ function ConnectedAccountsContent({ identity }: { identity: SessionIdentity }) {
           />
         }
       >
-        <AppHeader subtitle="Your account" />
+        <AppHeader />
         <ScreenHeader
           title="Connected accounts"
           leading={

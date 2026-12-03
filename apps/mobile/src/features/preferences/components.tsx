@@ -27,14 +27,14 @@ export function PreferencesPage({
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         contentContainerStyle={{
-          padding: spacing.xl,
-          gap: spacing.lg,
+          padding: spacing.lg,
+          gap: spacing.md,
           width: '100%',
           maxWidth: 640,
           alignSelf: 'center',
         }}
       >
-        <AppHeader subtitle="Your account" />
+        <AppHeader />
         <ScreenHeader
           title={title}
           leading={
@@ -64,7 +64,10 @@ export function Note({
   return (
     <Text
       accessibilityLiveRegion="polite"
-      style={[typography.body, { color: error ? c.danger : c.textSecondary }]}
+      style={[
+        typography.caption,
+        { color: error ? c.danger : c.textSecondary },
+      ]}
     >
       {children}
     </Text>
