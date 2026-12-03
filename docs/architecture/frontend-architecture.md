@@ -4,6 +4,20 @@
 
 Frontend Kanvexa là React + TypeScript trong trình duyệt, với Workspaces, Kanban/Calendar/Table, Cards, collaboration, Home/My Tasks, Search, Notifications và Account Settings. REST phục vụ command/query, Socket.IO cung cấp realtime hints và presence; backend/PostgreSQL quyết định persistent state và quyền truy cập. Xem [project overview](../project-overview.md) cho inventory sản phẩm hiện có.
 
+## Web and shared package development
+
+Web uses React DOM, React Router, Tailwind and browser-specific session/media adapters. Native mobile is a separate consumer of the same API and [shared contracts](../../packages/shared/package.json); browser components, CSS and storage adapters are not imported into React Native. The [mobile architecture](../mobile/KANVEXA_MOBILE_ARCHITECTURE.md#implemented-native-boundaries) documents those adapters and Quiet Precision UI.
+
+Vite loads public `VITE_*` settings from the root `.env` (`vite.config.ts` sets `envDir` to the repository root). These values are browser build configuration, not a place for JWT secrets, database credentials or provider keys. `VITE_API_BASE_URL` defaults in the example to `http://localhost:3000/api`; production uses the runbook's same-origin API configuration. See [environment examples](../../.env.example) and [production](../deployment/production.md).
+
+From the root, `pnpm dev:frontend` builds shared and starts Vite; `pnpm --filter @kanban/frontend test` runs Vitest; `pnpm --filter @kanban/frontend build` runs TypeScript and Vite. Build shared first for standalone consumers. Root `pnpm test` and `pnpm build` handle workspace ordering, including mobile. Backend, Web and mobile continue to own their own feature code and runtime boundaries.
+
+### Shared package contract
+
+`packages/shared` contains DTO contracts, types, enums, event names and pure cross-platform helpers. Its package exports resolve `import` to `dist/esm`, `require` to `dist/cjs`, and types to ESM declarations. Nest uses CommonJS; Web and Metro use compiled ESM. There are no source aliases, backend entities/services, credentials or parallel domain models in this package.
+
+Run `pnpm --filter @kanban/shared build` to create both outputs, then `pnpm --filter @kanban/shared test` for the export/contract checks. Generated `dist/` is ignored and must be rebuilt after contract changes. The build removes and recreates that directory, so do not rebuild it concurrently with tests or Metro exports that consume it. [The package manifest](../../packages/shared/package.json) and [build script](../../packages/shared/scripts/build.mjs) are authoritative.
+
 ## 2. Cấu trúc hiện có
 
 ```text

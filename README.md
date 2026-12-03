@@ -100,7 +100,7 @@ scripts/           Deployment validation and development verification tools
 
 ### Prerequisites
 
-- Node.js **22.13.0 or later** and pnpm **10.18.3**.
+- Node.js **22 LTS, at least 22.13.0**, and pnpm **10.18.3**. Other Node majors must satisfy every workspace's `engines`; mobile has a narrower supported range than the root package.
 - Docker Engine or Docker Desktop with Docker Compose v2 for local PostgreSQL.
 - Git.
 
