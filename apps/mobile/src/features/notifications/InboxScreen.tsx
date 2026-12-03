@@ -224,48 +224,48 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
         header={
           <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
             <TabHeader search={false} title="Inbox" />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: spacing.sm }}
+              style={{ width: '100%', flexGrow: 0 }}
+            >
+              <FilterChip
+                label="All"
+                selected={inbox.filter === 'all'}
+                disabled={!!mutation.pending}
+                onPress={() => {
+                  cancelOpen();
+                  setNotice('');
+                  inbox.changeFilter('all');
+                }}
+              />
+              <FilterChip
+                label={
+                  'Unread' +
+                  (count === undefined ? '' : ' · ' + compactUnread(count))
+                }
+                accessibilityLabel={
+                  count === undefined
+                    ? 'Unread'
+                    : `Unread, ${count} unread notifications`
+                }
+                selected={inbox.filter === 'unread'}
+                disabled={!!mutation.pending}
+                onPress={() => {
+                  cancelOpen();
+                  setNotice('');
+                  inbox.changeFilter('unread');
+                }}
+              />
+            </ScrollView>
             <View
               style={{
                 flexDirection: 'row',
-                alignItems: 'center',
+                flexWrap: 'wrap',
                 gap: spacing.sm,
               }}
             >
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ gap: spacing.sm }}
-                style={{ flex: 1 }}
-              >
-                <FilterChip
-                  label="All"
-                  selected={inbox.filter === 'all'}
-                  disabled={!!mutation.pending}
-                  onPress={() => {
-                    cancelOpen();
-                    setNotice('');
-                    inbox.changeFilter('all');
-                  }}
-                />
-                <FilterChip
-                  label={
-                    'Unread' +
-                    (count === undefined ? '' : ' · ' + compactUnread(count))
-                  }
-                  accessibilityLabel={
-                    count === undefined
-                      ? 'Unread'
-                      : `Unread, ${count} unread notifications`
-                  }
-                  selected={inbox.filter === 'unread'}
-                  disabled={!!mutation.pending}
-                  onPress={() => {
-                    cancelOpen();
-                    setNotice('');
-                    inbox.changeFilter('unread');
-                  }}
-                />
-              </ScrollView>
               <Button
                 label="Mark all read"
                 accessibilityLabel="Mark all as read"
@@ -288,7 +288,9 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
                 label="Preferences"
                 accessibilityLabel="Notification preferences"
                 variant="secondary"
-                icon={<Icon name="settings" size={16} color={c.textSecondary} />}
+                icon={
+                  <Icon name="settings" size={16} color={c.textSecondary} />
+                }
                 onPress={() => router.push('/notification-preferences')}
               />
             </View>
@@ -349,21 +351,44 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
               </View>
             )}
             {!!notice && (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={[typography.body, { color: c.text }]}
-              >
-                {notice}
-              </Text>
+              <View style={{ gap: spacing.sm }}>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[typography.body, { color: c.text }]}
+                >
+                  {notice}
+                </Text>
+                <Button
+                  label="Refresh Inbox"
+                  variant="secondary"
+                  disabled={!canRefresh}
+                  onPress={() => void refresh()}
+                />
+              </View>
             )}
             {unread.isError && !mutation.mustReview && (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={[typography.caption, { color: c.textMuted }]}
-              >
-                Unread count unavailable.{' '}
-                {inboxErrorMessage(unread.error, online)}
-              </Text>
+              <View style={{ gap: spacing.sm }}>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[typography.caption, { color: c.textMuted }]}
+                >
+                  Unread count unavailable.{' '}
+                  {inboxErrorMessage(unread.error, online)}
+                </Text>
+                <Button
+                  label="Retry unread count"
+                  variant="secondary"
+                  disabled={
+                    !eligible ||
+                    !inbox.countReady ||
+                    !!mutation.pending ||
+                    unread.isFetching
+                  }
+                  onPress={() => {
+                    void unread.refetch({ cancelRefetch: false });
+                  }}
+                />
+              </View>
             )}
             {list.isFetching && !list.isFetchingNextPage && (
               <View testID="inbox-skeleton" style={{ gap: spacing.md }}>
@@ -373,14 +398,22 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
               </View>
             )}
             {usable && !rows.length && !!list.data && (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={[typography.body, { color: c.textSecondary }]}
-              >
-                {inbox.filter === 'all'
-                  ? 'No notifications yet.'
-                  : 'No unread notifications.'}
-              </Text>
+              <View style={{ gap: spacing.sm }}>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[typography.body, { color: c.textSecondary }]}
+                >
+                  {inbox.filter === 'all'
+                    ? 'No notifications yet.'
+                    : 'No unread notifications.'}
+                </Text>
+                <Button
+                  label="Refresh Inbox"
+                  variant="secondary"
+                  disabled={!canRefresh}
+                  onPress={() => void refresh()}
+                />
+              </View>
             )}
           </View>
         }
@@ -389,9 +422,14 @@ function Inbox({ identity }: { identity: SessionIdentity }) {
             {usable && !!list.data?.pages.length && (
               <Text
                 accessibilityLiveRegion="polite"
-                style={[typography.caption, typography.numeric, { color: c.textMuted }]}
+                style={[
+                  typography.caption,
+                  typography.numeric,
+                  { color: c.textMuted },
+                ]}
               >
-                {rows.length} loaded · {list.data.pages.at(-1)!.meta.total} total
+                {rows.length} loaded · {list.data.pages.at(-1)!.meta.total}{' '}
+                total
               </Text>
             )}
             {usable && list.hasNextPage && !list.isFetchNextPageError && (

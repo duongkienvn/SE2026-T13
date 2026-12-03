@@ -1,12 +1,6 @@
 import type { NotificationResponse } from '@kanban/shared';
 import { Pressable, Text, View } from 'react-native';
-import {
-  Button,
-  spacing,
-  typography,
-  useTheme,
-  type IconName,
-} from '../../ui';
+import { Button, spacing, typography, useTheme, type IconName } from '../../ui';
 import { Icon } from '../../ui/Icon';
 import type { DatePreferences } from '../cards/metadata/dates';
 import { notificationDestination } from './decoder';
@@ -65,34 +59,26 @@ export function NotificationRow({
   const unread = item.readAt === null;
   const canOpen = !!notificationDestination(item);
   const meta = [
-    actor
-      ? actor.isDeleted
-        ? 'Deleted user'
-        : actor.displayName
-      : null,
+    actor ? (actor.isDeleted ? 'Deleted user' : actor.displayName) : null,
     scope || null,
     time.short,
   ]
     .filter(Boolean)
     .join(' · ');
   const content = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+    <View
+      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
+    >
       <Icon
         name={unavailable ? 'info' : (icons[item.kind] ?? 'info')}
         size={20}
         color={c.textSecondary}
       />
       <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
-        <Text
-          numberOfLines={1}
-          style={[typography.strong, { color: c.text }]}
-        >
+        <Text numberOfLines={1} style={[typography.strong, { color: c.text }]}>
           {label}
         </Text>
-        <Text
-          numberOfLines={2}
-          style={[typography.body, { color: c.text }]}
-        >
+        <Text numberOfLines={2} style={[typography.body, { color: c.text }]}>
           {item.summary}
         </Text>
         <Text
@@ -108,46 +94,64 @@ export function NotificationRow({
           </Text>
         )}
       </View>
-      <View style={{ alignItems: 'flex-end', gap: spacing.xs, flexShrink: 0 }}>
-        {unread && (
-          <View
-            accessible={false}
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: c.primary,
-            }}
-          />
-        )}
-        {unread && (
-          <Button
-            label="Read"
-            accessibilityLabel={'Mark as read: ' + item.summary}
-            variant="link"
-            disabled={disabled}
-            loading={pending}
-            onPress={() => onRead(item)}
-          />
-        )}
-      </View>
     </View>
   );
-  return canOpen ? (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Open notification: ${unread ? 'Unread. ' : ''}${label}. ${actor ? (actor.isDeleted ? 'Deleted user' : actor.displayName) + '. ' : ''}${item.summary}. ${scope}. ${exactTime}`}
-      accessibilityState={{ disabled, busy: opening }}
-      disabled={disabled}
-      onPress={() => onOpen(item)}
-      style={({ pressed }) => ({
-        paddingVertical: spacing.md,
-        opacity: pressed ? 0.7 : 1,
-      })}
-    >
-      {content}
-    </Pressable>
-  ) : (
-    <View style={{ paddingVertical: spacing.md }}>{content}</View>
+  return (
+    <View style={{ paddingVertical: spacing.md, gap: spacing.xs }}>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+      >
+        {canOpen ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open notification: ${unread ? 'Unread. ' : ''}${label}. ${actor ? (actor.isDeleted ? 'Deleted user' : actor.displayName) + '. ' : ''}${item.summary}. ${scope}. ${exactTime}`}
+            accessibilityState={{ disabled, busy: opening }}
+            disabled={disabled}
+            onPress={() => onOpen(item)}
+            style={({ pressed }) => ({
+              flex: 1,
+              minWidth: 0,
+              minHeight: 48,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View style={{ flex: 1, minWidth: 0 }}>{content}</View>
+        )}
+        {unread && (
+          <View
+            style={{ alignItems: 'flex-end', gap: spacing.xs, flexShrink: 0 }}
+          >
+            <View
+              accessible={false}
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: c.primary,
+              }}
+            />
+            <Button
+              label="Read"
+              accessibilityLabel={'Mark as read: ' + item.summary}
+              variant="link"
+              disabled={disabled}
+              loading={pending}
+              onPress={() => onRead(item)}
+            />
+          </View>
+        )}
+      </View>
+      {opening && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[typography.caption, { color: c.textSecondary }]}
+        >
+          Opening notification…
+        </Text>
+      )}
+    </View>
   );
 }
