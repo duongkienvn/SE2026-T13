@@ -161,7 +161,8 @@ export function Timeline<T>({
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
-        padding: spacing.xl,
+        paddingHorizontal: spacing.lg,
+        paddingBottom: spacing.xl,
         gap: spacing.md,
         flexGrow: 1,
       }}
@@ -181,7 +182,7 @@ export function Timeline<T>({
               {result.name}
             </Text>
           )}
-          <Text style={[typography.supporting, { color: c.textSecondary }]}>
+          <Text style={[typography.caption, { color: c.textSecondary }]}>
             {result?.archived
               ? 'Archived board · Read only · Newest first'
               : 'Read only · Newest first'}
@@ -211,7 +212,7 @@ export function Timeline<T>({
           {query.isFetching && result && (
             <Text
               accessibilityLiveRegion="polite"
-              style={[typography.supporting, { color: c.textSecondary }]}
+              style={[typography.caption, { color: c.textSecondary }]}
             >
               Refreshing activity…
             </Text>
@@ -290,7 +291,7 @@ export function Timeline<T>({
             <Text
               accessibilityLiveRegion="polite"
               style={[
-                typography.supporting,
+                typography.caption,
                 typography.numeric,
                 { color: c.textSecondary },
               ]}
@@ -300,7 +301,7 @@ export function Timeline<T>({
             </Text>
           )}
           {!preferencesReady && (
-            <Text style={[typography.supporting, { color: c.textSecondary }]}>
+            <Text style={[typography.caption, { color: c.textSecondary }]}>
               Until date preferences are available, timestamps use UTC.
             </Text>
           )}

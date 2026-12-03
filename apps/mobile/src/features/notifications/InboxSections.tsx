@@ -40,7 +40,10 @@ export function InboxSections({
     header: (
       <Text
         accessibilityRole="header"
-        style={[typography.strong, { color: c.text }]}
+        style={[
+          typography.section,
+          { color: c.textSecondary, paddingVertical: spacing.sm },
+        ]}
       >
         {group.label}
       </Text>
@@ -66,7 +69,10 @@ export function InboxSections({
       header={header}
       footer={footer}
       refreshControl={refreshControl}
-      contentContainerStyle={{ padding: spacing.xl }}
+      contentContainerStyle={{
+        paddingHorizontal: spacing.lg,
+        paddingBottom: spacing.xl,
+      }}
     />
   );
 }

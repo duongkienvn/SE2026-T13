@@ -12,6 +12,7 @@ import {
   typography,
   useTheme,
 } from '../../../ui';
+import { Icon } from '../../../ui/Icon';
 import type { DatePreferences } from '../../cards/metadata/dates';
 import {
   AssigneeAvatar,
@@ -83,17 +84,9 @@ const TableRow = memo(function TableRow({
           },
         ]}
       >
-        <Text
-          accessibilityRole="header"
-          style={[typography.section, { color: c.text }]}
-        >
-          {card.title}
-        </Text>
-        <Text style={[typography.supporting, { color: c.textSecondary }]}>
+        <Text style={[typography.strong, { color: c.text }]}>{card.title}</Text>
+        <Text style={[typography.caption, { color: c.textSecondary }]}>
           {`Column: ${column ?? 'Details unavailable'}`}
-        </Text>
-        <Text style={[typography.strong, { color: c.primaryPressed }]}>
-          Open card
         </Text>
       </Pressable>
       <View style={styles.metadata}>
@@ -105,7 +98,7 @@ const TableRow = memo(function TableRow({
             const label = labels.get(id);
             return label ? <MetadataLabel key={id} label={label} /> : null;
           })}
-          <Text style={[typography.supporting, { color: c.textSecondary }]}>
+          <Text style={[typography.caption, { color: c.textSecondary }]}>
             {!summary
               ? 'Labels unavailable'
               : unknownLabels
@@ -122,7 +115,7 @@ const TableRow = memo(function TableRow({
           {knownPeople.slice(0, 3).map((person) => (
             <AssigneeAvatar key={person.id} member={person} />
           ))}
-          <Text style={[typography.supporting, { color: c.textSecondary }]}>
+          <Text style={[typography.caption, { color: c.textSecondary }]}>
             {people.length === 0
               ? 'Unassigned'
               : knownPeople.length === people.length
@@ -143,7 +136,7 @@ const TableRow = memo(function TableRow({
         ) : (
           <Text
             selectable
-            style={[typography.supporting, { color: c.textSecondary }]}
+            style={[typography.caption, { color: c.textSecondary }]}
           >
             {card.dueDate
               ? `${card.dueDate} · UTC (date preferences unavailable)`
@@ -155,7 +148,7 @@ const TableRow = memo(function TableRow({
         </Text>
         <Text
           style={[
-            typography.supporting,
+            typography.caption,
             typography.numeric,
             { color: c.textSecondary },
           ]}
@@ -176,9 +169,7 @@ const TableRow = memo(function TableRow({
           <Button
             label={`Card actions for ${card.title}`}
             variant="icon"
-            icon={
-              <Text style={[typography.section, { color: c.text }]}>⋯</Text>
-            }
+            icon={<Icon name="more" size={20} color={c.textSecondary} />}
             disabled={actionsDisabled}
             onPress={() => onActions(card)}
           />

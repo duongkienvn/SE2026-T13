@@ -1,7 +1,7 @@
 import type { GlobalSearchItem } from '@kanban/shared';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../../infrastructure/api/errors';
 import {
@@ -162,7 +162,7 @@ function SearchContent({ identity }: { identity: SessionIdentity }) {
         opening={opening}
         viewAll={(type) => change(search.input, type)}
         header={
-          <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
+          <View style={{ gap: spacing.md, paddingBottom: spacing.sm }}>
             <AppHeader subtitle="Search Kanvexa" />
             <SearchField
               label="Search workspaces, boards and cards"
@@ -184,12 +184,10 @@ function SearchContent({ identity }: { identity: SessionIdentity }) {
                 ) : undefined
               }
             />
-            <View
-              style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                gap: spacing.sm,
-              }}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: spacing.sm }}
             >
               {searchTypes.map((type) => {
                 const count =
@@ -212,28 +210,7 @@ function SearchContent({ identity }: { identity: SessionIdentity }) {
                   />
                 );
               })}
-            </View>
-            {!search.validation.query && (
-              <View style={{ gap: spacing.md }}>
-                <Text style={[typography.body, { color: c.textSecondary }]}>
-                  Find workspaces, boards and cards you can access.
-                </Text>
-                <Text
-                  accessibilityRole="header"
-                  style={[typography.section, { color: c.text }]}
-                >
-                  Try searching for
-                </Text>
-                {(['cards', 'boards', 'workspaces'] as const).map((type) => (
-                  <Button
-                    key={type}
-                    label={'Try searching ' + searchLabels[type]}
-                    variant="secondary"
-                    onPress={() => change(search.input, type)}
-                  />
-                ))}
-              </View>
-            )}
+            </ScrollView>
             {!!notice && (
               <View style={{ gap: spacing.sm }}>
                 <Text
@@ -245,6 +222,7 @@ function SearchContent({ identity }: { identity: SessionIdentity }) {
                 {!message && (
                   <Button
                     label="Retry search"
+                    variant="secondary"
                     disabled={
                       !eligible || !current || !retryReady || query.isFetching
                     }
@@ -278,31 +256,32 @@ function SearchContent({ identity }: { identity: SessionIdentity }) {
             )}
             {current && query.isFetching && !query.isFetchingNextPage && (
               <View testID="search-skeleton" style={{ gap: spacing.md }}>
-                <Skeleton height={70} />
-                <Skeleton height={70} />
-                <Skeleton height={70} />
+                <Skeleton width="90%" height={56} />
+                <Skeleton width="90%" height={56} />
+                <Skeleton width="90%" height={56} />
               </View>
             )}
             {total !== undefined && (
               <Text
                 accessibilityLiveRegion="polite"
-                style={[typography.supporting, { color: c.textSecondary }]}
+                style={[typography.caption, { color: c.textSecondary }]}
               >
                 {total === 0
                   ? 'No results. Try another search.'
-                  : `${total} ${total === 1 ? 'result' : 'results'} for “${search.validation.query}”`}
+                  : `${total} ${total === 1 ? 'result' : 'results'} for "${search.validation.query}"`}
               </Text>
             )}
           </View>
         }
         footer={
-          <View style={{ gap: spacing.lg, paddingTop: spacing.lg }}>
+          <View style={{ gap: spacing.md, paddingTop: spacing.md }}>
             {usable &&
               search.type !== 'all' &&
               query.hasNextPage &&
               !query.isFetchNextPageError && (
                 <Button
-                  label="Load more results"
+                  label="Load more"
+                  variant="secondary"
                   loading={query.isFetchingNextPage}
                   disabled={!retryReady}
                   onPress={() => void loadMore()}

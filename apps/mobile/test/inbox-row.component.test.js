@@ -1,5 +1,10 @@
 /* global jest, test, expect */
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
 import {
   NotificationRow,
   notificationLabels,
@@ -53,6 +58,71 @@ test('an actionable row exposes the exact absolute server instant to screen read
     screen.getByRole('button', { name: /Open notification:/ }).props
       .accessibilityLabel,
   ).toContain(item.createdAt);
+});
+
+test('Open notification and Read are independent sibling targets of at least 48dp', async () => {
+  const item = notification();
+  const open = jest.fn(),
+    mark = jest.fn();
+  await render(
+    <NotificationRow
+      item={item}
+      preferences={preferences}
+      disabled={false}
+      onOpen={open}
+      onRead={mark}
+    />,
+  );
+  const preview = screen.getByRole('button', { name: /^Open notification:/ });
+  const read = screen.getByRole('button', {
+    name: 'Mark as read: ' + item.summary,
+  });
+  expect(
+    within(preview).queryByRole('button', { name: /^Mark as read:/ }),
+  ).toBeNull();
+  expect(read.parent.parent).toBe(preview.parent);
+  expect(preview.parent).toHaveStyle({ flexDirection: 'row' });
+  expect(preview).toHaveStyle({ flex: 1, minWidth: 0, minHeight: 48 });
+  expect(read.parent).toHaveStyle({ flexShrink: 0 });
+  expect(read).toHaveStyle({ minWidth: 48, minHeight: 48 });
+  await fireEvent.press(read);
+  expect(mark).toHaveBeenCalledWith(item);
+  expect(open).not.toHaveBeenCalled();
+  await fireEvent.press(preview);
+  expect(open).toHaveBeenCalledWith(item);
+  expect(mark).toHaveBeenCalledTimes(1);
+});
+
+test('opening is announced and disabled or pending row actions remain blocked', async () => {
+  const item = notification(),
+    open = jest.fn(),
+    mark = jest.fn();
+  const view = (props) => (
+    <NotificationRow
+      item={item}
+      preferences={preferences}
+      onOpen={open}
+      onRead={mark}
+      {...props}
+    />
+  );
+  const mounted = await render(view({ disabled: true, opening: true }));
+  expect(
+    screen.getByText('Opening notification…').props.accessibilityLiveRegion,
+  ).toBe('polite');
+  const preview = screen.getByRole('button', { name: /^Open notification:/ });
+  expect(preview.props.accessibilityState.busy).toBe(true);
+  await fireEvent.press(preview);
+  await fireEvent.press(screen.getByRole('button', { name: /^Mark as read:/ }));
+  expect(open).not.toHaveBeenCalled();
+  expect(mark).not.toHaveBeenCalled();
+  await mounted.rerender(view({ disabled: false, pending: true }));
+  const read = screen.getByRole('button', { name: /^Mark as read:/ });
+  expect(read).toBeDisabled();
+  expect(read.props.accessibilityState.busy).toBe(true);
+  await fireEvent.press(read);
+  expect(mark).not.toHaveBeenCalled();
+  expect(screen.queryByText('Opening notification…')).toBeNull();
 });
 test.each(['light', 'dark'])(
   'all six native kinds and plain Unicode summaries are accessible in %s',
