@@ -50,9 +50,7 @@ adb install -r apps/mobile/apk/kanvexa-mob07-preview.apk
 ```
 
 Inspect the generated signing config: debug signing is for local testing only.
-Generated native files and APKs are ignored. Keep `EXPO_PUBLIC_NAVIGATION_PREVIEW`
-unset for acceptance so session guards remain enabled; public variables must
-never contain credentials. Use a designated non-production service or no API.
+Generated native files and APKs are ignored. Current session guards remain enabled even if the historical navigation-preview flag is set; the false-returning compatibility guard and EAS preview `0` are retained and tested. Use real authentication for private-route acceptance. Public variables must never contain credentials. Use a designated non-production service or no API.
 Stop Metro before checking launch, navigation, Back, keyboard, safe areas and
 logcat. Expo Go and debug builds generally need Metro; the release APK embeds JS.
 EAS profiles are configuration only and do not authorize cloud builds or store

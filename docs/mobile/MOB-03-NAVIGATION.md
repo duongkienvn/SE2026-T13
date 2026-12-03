@@ -1,5 +1,9 @@
 # MOB-03 navigation handoff
 
+> Historical navigation implementation record. Feature/auth/settings scaffolds described below have since been replaced by real screens. Current [implemented boundaries](KANVEXA_MOBILE_ARCHITECTURE.md#implemented-native-boundaries), route/flow source and [Quiet Precision](MOB-46-DESIGN-SYSTEM.md) take precedence. Dedicated auth/invitation proof handlers are separate from the conservative generic route parser. Domain association, signing and native provider coverage require their own evidence and are not established by this record.
+
+> Current guard contract: `EXPO_PUBLIC_NAVIGATION_PREVIEW` does not grant public access to private screens. `isPublicNavigationPreview` remains a false-returning compatibility guard, with Node/router regression tests. The EAS preview profile retains `0`, not `1`. The old preview-mode narrative below is historical, not a supported authentication bypass; keep the guard/tests/configuration contract intact.
+
 This describes the current implementation and the limited Android device checks below, not a production sign-off.
 
 ## Current APK delivery and device acceptance
@@ -40,7 +44,7 @@ Incoming links accept only `https://kanvexa.tech` and the configured `kanvexa-de
 
 ## Session and permission handoff
 
-Following the owner's updated testing requirement, the EAS `preview` profile now sets `EXPO_PUBLIC_NAVIGATION_PREVIEW=1`. It builds the actual Kanvexa application with its usual entry point, name and package. That build opens Home and exposes only the data-free tab/Search/Settings/invitation scaffolds without creating an authenticated session. Resource routes still require a verified external session and server access. Builds without this flag retain the signed-out default. Future features must not expose private data through these preview shell routes. Device acceptance now uses the Kanvexa APK; the older gallery checks below are historical evidence only.
+**Historical MOB-03 preview behavior, superseded by the current guard contract above:** the earlier EAS preview used `EXPO_PUBLIC_NAVIGATION_PREVIEW=1` to expose data-free tab/Search/Settings/invitation scaffolds. Resource routes still required a verified session. That earlier mode is not available in the current runtime. Its gallery/APK evidence remains historical and must not be used to claim current private-route acceptance without real authentication.
 
 `SessionAdapter` supplies a stable `getSnapshot()` and `subscribe()` with the six documented session states. Snapshot objects must stay referentially stable until the state changes; `sessionKey` must be a nonempty opaque identity-generation key and must change on account replacement. `NavigationRoot` accepts an adapter and defaults to signed out when used independently. The application root now mounts MOB-05's native session provider and connects its manager through `createNavigationSessionAdapter`; an authenticated navigation identity includes both the session generation and user ID. The bridge forwards subscriptions and caches its token-free snapshot until the manager snapshot changes. SecureStore restoration and foreground verification stay owned by MOB-05; navigation never receives credentials or creates a verified session itself.
 

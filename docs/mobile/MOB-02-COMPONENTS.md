@@ -1,5 +1,7 @@
 # Mobile component foundation (MOB-02)
 
+> Historical foundation handoff. [Quiet Precision (MOB-46)](MOB-46-DESIGN-SYSTEM.md) supersedes the original palette, typography, icon and surface presentation below. Preserve this record and its evidence for implementation history; use current `src/ui/` APIs and the MOB-46 handoff for new work. [Current status](KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status) distinguishes delivered screen compositions and verification gaps.
+
 The UI layer in `apps/mobile/src/ui` is presentation only. It does not own routes,
 sessions, server data, permissions, or mutation semantics. Import through `src/ui`.
 The native system font is used so operating-system font scaling remains available;
