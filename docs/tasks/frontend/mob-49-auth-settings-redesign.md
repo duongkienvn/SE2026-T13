@@ -49,4 +49,10 @@ No new dependency, router migration, API/backend/schema change, production mutat
 
 ## Blocker
 
+### Merged review follow-up
+
+[PR #342](https://github.com/duongkienvn/SE2026-T13/pull/342) merged the latest MOB-47/48 source without auth/account/settings source conflicts and retained all three task-index entries. The task record was formatted with the existing Prettier configuration; the exact CI formatting command passed. Historical package shorthand/counts in the original table above are not current command guidance: use `@kanban/mobile` and the [testing guide](../../mobile/testing.md). Current closeout verification is recorded in [MOB-51](mob-51-final-documentation-cleanup.md).
+
+The original native evidence limitation below was not resolved by a JS export or by merging this PR. MOB-50 was intentionally skipped by the owner; no full integrated native acceptance campaign is claimed.
+
 No Android SDK configured for native screenshots in this environment. Visual verification deferred to reviewer with device access.

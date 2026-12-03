@@ -36,4 +36,10 @@ The final branch-wide results are recorded in the pull request.
 
 ## Native evidence blocker
 
+### Merged review follow-up
+
+[PR #340](https://github.com/duongkienvn/SE2026-T13/pull/340) subsequently replaced the Card Actions overlay with a normal-flow 48dp sibling column beside the preview. Labels, title and metadata stay outside the actions target; Card opening remains independent. `apps/mobile/test/board-kanban-actions.component.test.js` covers multiple labels, independent presses and disabled/read-only/archived behavior. The screen table above describes the initial delivery composition; its overlay description is superseded by this fix.
+
+The original evidence limitation below remains historical. Isolated Android component-harness checks performed during review follow-up are not a full native screen-family campaign. MOB-50 was later intentionally skipped by the owner; see [final verification boundaries](../../mobile/testing.md#verification-boundaries-and-final-handoff).
+
 No Android SDK or emulator is installed on the implementing Windows host, so native screenshots were **not** captured. The changes are covered by component tests only, which check structure, roles, names and sizing. They do not prove rendered appearance, wrapping at 320dp, 130%/160% text or dark-theme contrast on a device. Before closing #336, someone with an emulator needs to capture light and dark, normal and narrow/160% evidence of each screen above into `docs/design/screens/implementation/mobile/mob-47/`, using MOB-46's real-API, no-bypass method. iOS and spoken screen-reader sessions are also not verified.

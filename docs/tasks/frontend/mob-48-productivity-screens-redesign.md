@@ -37,7 +37,13 @@ Implements [#337](https://github.com/duongkienvn/SE2026-T13/issues/337) on `feat
 
 ## Blockers
 
-- No Android SDK/emulator on this machine — native screenshots deferred to MOB-50 integrated regression.
+### Merged review follow-up
+
+[PR #341](https://github.com/duongkienvn/SE2026-T13/pull/341) merged the MOB-47 baseline and fixes: Open notification and per-row Read are independent sibling targets with at least 48dp touch regions. All/Unread occupy a full-width viewport; the labeled Mark all read and Preferences buttons wrap below it. The original table's "icon buttons" description is superseded. Opening announcements, failed-open Refresh Inbox, Retry unread count and empty-state Refresh Inbox were restored and covered by focused regressions. All 11 CI-reported files were formatted using the unchanged exact CI command, `pnpm format:check`.
+
+The initial verification counts below/above are historical; final closeout checks are recorded in [MOB-51](mob-51-final-documentation-cleanup.md). The initial native evidence limit remains a limit on that implementation record. Later isolated component-harness checks are narrower than an integrated real-account campaign, and the owner intentionally skipped MOB-50 rather than passing it.
+
+- At original implementation time, no Android SDK/emulator was configured on that host and screenshots were deferred. MOB-50 was subsequently owner-skipped; the missing integrated evidence remains unverified.
 
 ## Files changed
 
