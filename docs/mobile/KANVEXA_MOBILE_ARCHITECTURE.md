@@ -1,19 +1,35 @@
 # Kanvexa Mobile — Technical Architecture & API Compatibility Audit
 
 > **File:** `KANVEXA_MOBILE_ARCHITECTURE.md`\
-> **Version:** 1.0 — implementation proposal + code-verified API audit\
+> **Version:** 1.1 — implemented boundaries plus preserved original proposal/audit\
 > **Date:** 2026-11-07 (Asia/Bangkok)\
 > **Product:** Kanvexa Mobile for Android and iOS\
 > **Repository:** [`duongkienvn/SE2026-T13`](https://github.com/duongkienvn/SE2026-T13)\
-> **Design baseline:** [`KANVEXA_MOBILE_DESIGN_SPEC.md`](./KANVEXA_MOBILE_DESIGN_SPEC.md) and its ten approved reference groups\
+> **Design baseline:** [Quiet Precision](MOB-46-DESIGN-SYSTEM.md), with the [design specification](KANVEXA_MOBILE_DESIGN_SPEC.md) preserving original interaction references\
 > **Intended audience:** product owner, mobile developers, backend maintainers, Codex, reviewers and QA\
 > **Scope decision:** **One complete mobile application with feature parity to Kanvexa Web. No separate Mobile MVP/Post-MVP.** Engineering phases will only sequence implementation and integration.
 
 ---
 
+## Implemented native boundaries
+
+This section describes the current source. The proposal/API audit below retains its original 2026-11-07 context: listed gaps, proposed endpoints and release plans are historical observations, not a current backlog or deployment claim. [Current roadmap/status](KANVEXA_MOBILE_ROADMAP.md#current-implementation-and-closeout-status), feature source and task records supersede those historical availability statements.
+
+- **Placement:** `apps/mobile/src/app/` contains Expo Router routes; `features/` contains native feature screens/adapters; `infrastructure/` owns auth, HTTP, Query and realtime; `navigation/` owns typed destinations/guards; `ui/` owns Quiet Precision primitives/tokens. See the [app root](../../apps/mobile/src/app/_layout.tsx) and [package manifest](../../apps/mobile/package.json).
+- **Navigation:** Home, My Tasks, Boards and Inbox are the four native tabs. Auth, Search, Card Detail, account/settings and Workspace/Board management use stacks/sheets; Calendar and Table are contextual Board views. Known routes/IDs and invitation/auth proof flows are validated; there is no arbitrary external return-target navigation.
+- **Session:** one SecureStore-backed owner supplies fixed-expiry JWT state. Auth/session verification and feature HTTP use the existing native transport. Account changes, expiry and security invalidation fence previous-generation work; offline uncertainty does not establish access. There is no refresh-token endpoint or offline mutation queue.
+- **REST/Query:** backend persistence and capabilities are authoritative. Query keys include identity/generation and resources. Request aborts, response fencing, optimistic rollback/review and eviction prevent old-account or revoked Board data from repopulating caches. Native screens do not import browser UI/storage or backend services.
+- **Realtime:** one foreground/session-scoped Socket.IO client derives its origin from `EXPO_PUBLIC_API_BASE_URL`; it authenticates, joins only authorized Boards and reconciles hints through REST. Reconnects resynchronize; events do not replace REST or form durable replay. Server-side room isolation, post-commit publication and receive-grant revocation remain authoritative.
+- **Unread ownership:** `InboxUnreadProvider` lives above screen navigation and projects the existing authorized count query. Inbox and navigation share mutation/review state; an unavailable count stays unknown, not an invented zero. Notification open and Read controls are independent siblings; header filters retain their own viewport.
+- **Private media/export:** authenticated downloads, resource/session ownership and temporary-file cleanup cover attachments, avatars and exports. Board export remains OWNER-only. OS handoff is separate from app-owned cache cleanup; already handed-off external copies cannot be recalled by the app.
+- **Time and scale:** MOB-43 reconciles account time zones and deadline boundaries. MOB-44 fences managed avatars and filter drafts. MOB-45 virtualizes productivity lists and restricts Calendar queries to the visible interval. The redesign preserves these fetching/reconciliation contracts.
+- **Native capabilities:** Google sign-in and remote push require a compatible native build and real provider configuration. Expo Go and JavaScript export do not demonstrate them. There is no separate mobile API/database or distributed cache.
+
+MOB-46–49's shared and screen-level Quiet Precision work is merged. [Testing boundaries](testing.md#verification-boundaries-and-final-handoff) separate automated gates, retained Android evidence and unexecuted checks. The owner intentionally skipped MOB-50; MOB-51 does not replace it or authorize a store/production release.
+
 ## 0. Executive decision
 
-**Recommended architecture:** Add **`apps/mobile`** as a **React Native + Expo + TypeScript** application in the existing **pnpm monorepo**, using **Expo Router**, **TanStack Query**, **Socket.IO client**, **Expo SecureStore**, and a **native UI implementation of the approved mockups**. Reuse the existing NestJS API, PostgreSQL, attachment storage, access-control rules and TypeScript contracts; **do not** create a parallel backend, database or independently synchronized Card model.
+**Original architecture proposal (2026-11-07):** Add **`apps/mobile`** as a **React Native + Expo + TypeScript** application in the existing **pnpm monorepo**, using **Expo Router**, **TanStack Query**, **Socket.IO client**, **Expo SecureStore**, and a **native UI implementation of the approved mockups**. Reuse the existing NestJS API, PostgreSQL, attachment storage, access-control rules and TypeScript contracts; **do not** create a parallel backend, database or independently synchronized Card model.
 
 **Critical technical decisions:**
 

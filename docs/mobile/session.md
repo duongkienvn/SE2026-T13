@@ -2,11 +2,11 @@
 
 This page is the hand-off for code that needs the signed-in user on mobile:
 route guards (MOB-03), the REST/Query layer (MOB-04), realtime (MOB-06) and the
-later Auth screens (MOB-08/09). Source: `apps/mobile/src/infrastructure/auth/`.
+implemented Auth screens (MOB-08/09). Source: `apps/mobile/src/infrastructure/auth/`. The app root composes these owners with feature screens, account theme, unread projection and push lifecycle; see [implemented boundaries](KANVEXA_MOBILE_ARCHITECTURE.md#implemented-native-boundaries).
 
 ## Backend facts it is built on
 
-Checked in source on `main` (`c062cf1`):
+The original MOB-05 source audit used `c062cf1`. Current controllers/DTOs and session tests remain authoritative for the contracts below; that historical revision does not identify the current release:
 
 | Call                    | Contract                                                                                                                                                                     |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
